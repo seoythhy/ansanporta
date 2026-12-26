@@ -1,1 +1,1 @@
-window.API_URL = "https://logs-surface-environment-openings.trycloudflare.com";
+window.API_URL = "https://daniel-leaf-refrigerator-chris.trycloudflare.com";

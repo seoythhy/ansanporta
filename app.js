@@ -40,10 +40,7 @@ const card = (...kids) => el("div", { className: "card" }, ...kids);
 const line = (label, control) => el("div", { className: "line" }, el("span", {}, label), control);
 const select = list => el("select", {}, ...list.map(([value, name]) => el("option", { value }, name)));
 const brand = sub => el("div", { className: "brand" }, el("span", { className: "mark" }), el("span", {}, "서버 운영", el("small", {}, sub)));
-const train = (top, sub, title, desc, big) => el("div", { className: "train" }, el("strong", {}, top), el("em", {}, sub), el("p", {}, `${title}\n${desc}`), el("b", {}, String(big)));
-const board = (notice, trains) => el("div", { className: "board" },
-  el("div", { className: "sign" }, el("b", {}, notice), el("time", {}, new Date().toLocaleString("ko-KR", { month: "long", day: "numeric", weekday: "short", hour: "2-digit", minute: "2-digit" }))),
-  el("div", { className: "trains" }, ...trains));
+const today = () => new Date().toLocaleDateString("ko-KR", { month: "long", day: "numeric", weekday: "long" });
 
 // 상단 분할 탭
 function tabs(view, items) {
@@ -57,13 +54,21 @@ function tabs(view, items) {
 }
 
 async function login() {
-  const enter = el("div"), status = el("p", {}, "봇 상태를 확인하는 중이에요.");
-  const list = [["보안", "자동 차단", "초대·피싱 링크\n레이드와 테러 방지"], ["처벌", "경고와 제재", "경고 누적 처벌\n처벌 기록"], ["상담", "DM 상담", "사진과 영상 전달\n담당자 배정"], ["멤버", "유저 관리", "역할과 닉네임\n조치 내역"], ["운영", "채널과 공지", "청소와 잠금\n환영 메시지"]];
-  app.replaceChildren(el("div", { className: "landing" }, el("header", {}, brand("관리자 콘솔"), enter),
-    board("관리 역할이 있는 멤버만 들어올 수 있어요", list.map(([a, b, c], i) => train(`0${i + 1}`, a, b, c, i + 1))),
-    el("div", { className: "lead" }, el("h1", {}, "서버 관리를 한 화면에서"), status)));
+  const enter = el("div", { className: "enter" }), status = el("p", { className: "status" }, "봇 상태를 확인하는 중이에요.");
+  const title = el("h1", {}, "서버 관리봇");
+  const features = [["보안", "보안", "초대·피싱 링크 차단\n레이드와 테러 방지\n금칙어 자동 삭제"], ["명령 실행", "운영", "공지와 청소\n채널 잠금\n환영 메시지"],
+    ["유저", "멤버 관리", "경고와 처벌\n역할과 닉네임\n조치 내역"], ["상담", "DM 상담", "사진과 영상 전달\n담당자 배정\n상담 기록"], ["대시보드", "현황", "멤버와 채널\n역할별 인원\n최근 처벌"]];
+  app.replaceChildren(
+    el("section", { className: "hero" },
+      el("div", { className: "bar" }, brand("관리자 콘솔"), el("time", {}, today())),
+      el("div", { className: "lead" }, title, el("p", {}, "보안부터 상담까지, 서버 운영을 한곳에서 관리해요."), enter, status),
+      el("div", { className: "cols" }, ...features.map(([ic, name, desc]) => el("article", {}, icon(ic), el("h3", {}, name), el("p", {}, desc))))),
+    el("section", { className: "how" }, el("h2", {}, "이용 방법"),
+      el("div", { className: "steps" }, ...[["디스코드로 로그인", "비밀번호를 따로 만들지 않아요."], ["권한 확인", "관리 역할이 있는 멤버만 들어올 수 있어요."], ["서버 관리", "왼쪽 메뉴에서 원하는 작업을 골라요."]]
+        .map(([a, b]) => card(el("b", {}, a), el("p", {}, b))))));
   try {
     const bot = await api("public");
+    title.textContent = bot.name;
     status.textContent = `정상 작동 중 · 멤버 ${bot.members.toLocaleString()}명`;
     enter.append(btn("디스코드로 로그인", () => {
       const state = crypto.randomUUID();
@@ -77,7 +82,7 @@ async function login() {
 
 async function dashboard() {
   const [guild] = await api("bot/guilds");
-  if (!guild) return app.replaceChildren(el("div", { className: "landing" }, el("h1", {}, "접속 권한이 없어요"), btn("로그아웃", logout)));
+  if (!guild) return app.replaceChildren(el("div", { className: "how" }, el("h1", {}, "접속 권한이 없어요"), btn("로그아웃", logout)));
   const who = await fetch("https://discord.com/api/users/@me", { headers: { Authorization: "Bearer " + token } }).then(r => r.json()).then(u => u.username).catch(() => null) || "관리자";
   const base = "bot/g/" + guild.id, main = el("main"), navs = [];
   const open = (name, title, page, q) => {
@@ -100,7 +105,8 @@ async function dashboard() {
 
 async function home(base, view) {
   const d = await api(base);
-  view.append(board(`${d.name} 운영 현황`, Object.entries(d.stats).map(([k, v]) => train("지금", "현황", k, "", v))),
+  view.append(el("div", { className: "banner" }, el("b", {}, `${d.name} 정상 작동 중`), el("span", {}, today())),
+    el("div", { className: "stats" }, ...Object.entries(d.stats).map(([k, v]) => card(el("span", {}, k), el("b", {}, String(v))))),
     el("h3", {}, "최근 처벌"), table(d.cases), el("h3", {}, "역할"), table(d.roles));
 }
 

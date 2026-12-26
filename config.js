@@ -1,2 +1,1 @@
-window.API_URL = "https://focal-train-titanium-minimize.trycloudflare.com";
-const API = window.API_URL.replace(/\/$/, "") + "/api/";
+window.API_URL = "https://miniature-photographic-army-timing.trycloudflare.com";

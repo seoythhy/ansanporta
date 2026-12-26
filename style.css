@@ -1,32 +1,29 @@
-:root{color-scheme:light dark;--bg:#f5f6f8;--card:#fff;--ink:#17191f;--sub:#667085;--line:#e4e7ec;--accent:#2f55d4;--on:#fff;--bad:#c4320a}
-@media(prefers-color-scheme:dark){:root{--bg:#14161b;--card:#1c1f26;--ink:#eceef2;--sub:#98a2b3;--line:#2b2f38;--accent:#8ea6ff;--on:#101426;--bad:#ff8a65}}
+:root{--sky:#0c1a4a;--night:#111a36;--col:#182342;--blue:#2f6fe4;--amber:#f7b52c;--ink:#fff;--sub:#a9b6dc;--line:#2b3a66}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 Pretendard,"Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
-.wrap{max-width:880px;margin:0 auto;padding:24px 20px 64px}
-h1{font-size:30px;line-height:1.3;margin:20px 0 8px}h2{font-size:17px;margin:32px 0 10px}p{margin:0 0 12px;color:var(--sub)}
-.login{max-width:360px;margin:18vh auto 0;padding:0 20px}
-.login img{width:64px;height:64px;border-radius:16px}.login button{width:100%;padding:12px;margin:12px 0}
-button,input,select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
-button{cursor:pointer}button:hover{border-color:var(--accent)}
-.primary{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:600}
-.danger{color:var(--bad)}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;font-size:17px}
-nav{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto}
-nav button{border:0;background:none;border-radius:0;color:var(--sub);border-bottom:2px solid transparent;white-space:nowrap}
-nav button[aria-current=true]{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}
-.box{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow-x:auto}
-.stats{display:flex;flex-wrap:wrap;margin-top:24px;padding:8px}
-.stats div{flex:1;min-width:110px;padding:8px 12px;color:var(--sub);font-size:13px}.stats b{display:block;font-size:24px;color:var(--ink)}
-table{width:100%;border-collapse:collapse}
-th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);white-space:pre-wrap;vertical-align:top}
-th{color:var(--sub);font-weight:500;font-size:13px}tr:last-child td{border-bottom:0}
-.empty{padding:16px;margin:0}
-.row{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}.row input{flex:1;min-width:180px}
-.list button{display:flex;justify-content:space-between;width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;text-align:left}
-.list button span{color:var(--sub);font-size:13px}
-textarea{width:100%;min-height:96px}
-label.switch{display:flex;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line)}
-input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
-#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;max-width:90vw}
-#toast:empty{display:none}
+body{margin:0;min-height:100vh;background:linear-gradient(var(--sky),#0a1030);color:var(--ink);font:15px/1.6 Pretendard,"Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--night);border:1px solid var(--line);border-radius:6px;padding:8px 12px}
+button{cursor:pointer}button:hover{border-color:var(--amber)}:focus-visible{outline:2px solid var(--amber)}
+.primary{background:var(--blue);border-color:var(--blue);font-weight:700}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:16px 24px}
+.top b{font-size:22px}.clock{text-align:right;font-size:20px;font-variant-numeric:tabular-nums}
+.notice{text-align:center;padding:24px 16px}.notice h1{margin:0;font-size:clamp(22px,4vw,34px)}.notice p{color:var(--sub);margin:4px 0 16px}
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(150px,1fr);gap:4px;overflow-x:auto;padding:0 8px;border-bottom:14px solid var(--amber)}
+.train{background:var(--col);padding:16px 14px;display:flex;flex-direction:column;min-height:300px}
+.train:nth-child(-n+2){background:var(--blue)}
+.train time{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}.train i{font-size:13px;font-weight:800}
+.train h3{margin:24px 0 6px;font-size:20px}.train p{margin:0;font-size:13px;white-space:pre-line;opacity:.85}
+.train span{margin-top:auto;text-align:right;font-size:12px}.train span b{display:block;font-size:42px;line-height:1.1}
+.console{display:grid;grid-template-columns:210px 1fr;min-height:100vh}
+aside{background:var(--night);border-right:1px solid var(--line);padding:16px 10px}
+aside small{display:block;color:var(--sub);margin:16px 10px 4px}
+aside button{display:block;width:100%;text-align:left;border:0;background:none}
+aside button[aria-current=true]{background:var(--blue);font-weight:700}
+main{padding:0 24px 48px;min-width:0}main .board{padding:0;margin:8px 0 24px}main .train{min-height:0}
+h2{font-size:17px;margin:24px 0 8px}
+.box{background:var(--col);border:1px solid var(--line);border-radius:8px;overflow:auto}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:pre-wrap;vertical-align:top}th{color:var(--amber);font-size:13px}
+.split{display:grid;grid-template-columns:260px 1fr;gap:20px}.list{max-height:70vh}.list button{display:block;width:100%;text-align:left;border:0;border-radius:0;border-bottom:1px solid var(--line);background:none}
+.form{display:flex;flex-wrap:wrap;gap:8px;padding:14px;margin-bottom:12px}.form b{width:100%}.form input{flex:1;min-width:140px}.form textarea{width:100%;min-height:72px}
+label{display:flex;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--amber);color:#111;padding:10px 16px;border-radius:6px;font-weight:700}#toast:empty{display:none}
+@media(max-width:700px){.console,.split{grid-template-columns:1fr}aside{display:flex;overflow-x:auto;padding:8px}aside small{display:none}aside button{white-space:nowrap}main{padding:0 12px 48px}}

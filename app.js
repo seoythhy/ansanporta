@@ -20,6 +20,9 @@ const table = rows => el("div", { className: "box" }, rows.length
 
 let timer;
 function say(text) { toast.textContent = text; clearTimeout(timer); timer = setTimeout(() => toast.textContent = "", 3500); }
+const now = () => el("div", { className: "clock" }, new Date().toLocaleString("ko-KR", { month: "long", day: "numeric", weekday: "short", hour: "2-digit", minute: "2-digit" }));
+const train = (time, line, title, desc, num, label) => el("div", { className: "train" }, el("time", {}, time), el("i", {}, line),
+  el("h3", {}, title), el("p", {}, desc), el("span", {}, label, el("b", {}, String(num))));
 const run = fn => fn().catch(e => say(e instanceof TypeError ? "봇에 연결할 수 없어요." : e.message));
 function logout() { sessionStorage.clear(); location.replace(HOME); }
 
@@ -34,74 +37,84 @@ async function api(path, body) {
 }
 
 async function login() {
-  const box = el("main", { className: "login" }, el("p", {}, "불러오는 중이에요."));
-  app.replaceChildren(box);
+  const status = el("p", {}, "봇 상태를 확인하는 중이에요."), go = el("div"), title = el("b", {}, "서버 운영판");
+  const features = [["01", "보안", "서버 지키기", "초대·피싱 링크 차단\n레이드와 테러 방지", 1], ["02", "처벌", "경고와 제재", "경고 누적 처벌\n처벌 기록", 2],
+    ["03", "상담", "DM 상담", "사진·영상 전달\n담당자 배정", 3], ["04", "멤버", "유저 관리", "역할·닉네임\n메모와 정보", 4], ["05", "운영", "채널과 공지", "공지, 청소, 잠금\n환영 메시지", 5]];
+  app.replaceChildren(el("div", { className: "top" }, title, now()),
+    el("div", { className: "notice" }, el("h1", {}, "관리 역할이 있는 멤버만 탑승할 수 있어요"), status, go),
+    el("div", { className: "board" }, ...features.map(([t, line, name, desc, n]) => train(t, line, name, desc, n, "타는 곳"))));
   try {
     const bot = await api("public");
-    document.title = bot.name;
-    box.replaceChildren(
-      el("img", { src: bot.avatar, alt: "" }),
-      el("h1", {}, bot.name),
-      el("p", {}, `멤버 ${bot.members.toLocaleString()}명의 서버를 관리해요.`),
-      btn("디스코드로 로그인", () => {
-        const state = crypto.randomUUID();
-        sessionStorage.setItem("state", state);
-        location.href = "https://discord.com/oauth2/authorize?" + new URLSearchParams(
-          { client_id: bot.id, response_type: "token", scope: "identify", redirect_uri: HOME, state });
-      }, "primary"),
-      el("p", {}, "관리 역할이 있는 사람만 들어올 수 있어요."));
+    title.textContent = bot.name + " 운영판";
+    status.textContent = `지금 정상 운행 중 · 멤버 ${bot.members.toLocaleString()}명`;
+    go.append(btn("디스코드로 로그인", () => {
+      const state = crypto.randomUUID();
+      sessionStorage.setItem("state", state);
+      location.href = "https://discord.com/oauth2/authorize?" + new URLSearchParams({ client_id: bot.id, response_type: "token", scope: "identify", redirect_uri: HOME, state });
+    }, "primary"));
   } catch {
-    box.replaceChildren(el("h1", {}, "봇이 꺼져 있어요"), el("p", {}, "봇과 터널을 켜고 config.js 의 주소를 확인한 뒤 새로고침하세요."));
+    status.textContent = window.API_URL.includes("여기에") ? "config.js 에 터널 주소를 아직 넣지 않았어요." : `봇에 연결할 수 없어요. 터널 주소를 확인하세요: ${window.API_URL}`;
   }
 }
 
 async function dashboard() {
   const [guild] = await api("bot/guilds");
-  const view = el("div"), wrap = el("main", { className: "wrap" });
-  app.replaceChildren(wrap);
-  if (!guild) return wrap.append(el("h1", {}, "접속 권한이 없어요"), el("p", {}, "서버 관리자에게 관리 역할을 요청하세요."), btn("로그아웃", logout));
-  const base = "bot/g/" + guild.id;
-  const tabs = [["현황", home], ["유저", members], ["상담", consults], ["설정", settings]].map(([name, page]) => {
-    const tab = btn(name, () => { tabs.forEach(t => t.ariaCurrent = String(t === tab)); run(() => page(base, view)); });
-    return tab;
-  });
-  wrap.append(el("header", {}, el("b", {}, guild.name), btn("로그아웃", logout)), el("nav", {}, ...tabs), view);
+  if (!guild) return app.replaceChildren(el("div", { className: "notice" }, el("h1", {}, "접속 권한이 없어요"), btn("로그아웃", logout)));
+  const base = "bot/g/" + guild.id, view = el("div"), side = el("aside", {}, el("b", {}, guild.name));
+  const tabs = [];
+  for (const [group, items] of [["홈", [["현황판", home]]], ["시민", [["멤버", members], ["상담", consults]]], ["서버", [["명령 실행", commands], ["보안", settings]]]]) {
+    side.append(el("small", {}, group), ...items.map(([name, page]) => {
+      const t = btn(name, () => { tabs.forEach(x => x.ariaCurrent = String(x === t)); run(() => page(base, view)); });
+      tabs.push(t); return t;
+    }));
+  }
+  side.append(el("small", {}, "계정"), btn("로그아웃", logout));
+  app.replaceChildren(el("div", { className: "console" }, side, el("main", {}, el("div", { className: "top" }, el("b", {}, "서버 운영판"), now()), view)));
   tabs[0].click();
 }
 
 async function home(base, view) {
   const d = await api(base);
-  view.replaceChildren(
-    el("div", { className: "box stats" }, ...Object.entries(d.stats).map(([k, v]) => el("div", {}, el("b", {}, String(v)), k))),
+  view.replaceChildren(el("div", { className: "board" }, ...Object.entries(d.stats).map(([k, v], i) => train(`0${i + 1}`, "현황", k, "", v, ""))),
     el("h2", {}, "최근 처벌"), table(d.cases), el("h2", {}, "역할"), table(d.roles));
 }
 
-async function members(base, view, q = "") {
-  const list = await api(`${base}/members?q=${encodeURIComponent(q)}`);
-  const input = el("input", { value: q, placeholder: "이름 또는 ID" });
-  const search = () => run(() => members(base, view, input.value));
-  input.onkeydown = e => e.key === "Enter" && search();
-  view.replaceChildren(el("div", { className: "row" }, input, btn("검색", search)),
-    el("div", { className: "box list" }, ...list.map(m => el("button", { onclick: () => run(() => member(base, view, m.id)) }, m.name, el("span", {}, m.id)))));
+async function members(base, view) {
+  const list = el("div", { className: "box list" }), detail = el("div", {}, el("p", {}, "왼쪽에서 멤버를 선택하세요."));
+  const input = el("input", { placeholder: "이름 또는 ID 검색" });
+  const load = async () => list.replaceChildren(...(await api(`${base}/members?q=${encodeURIComponent(input.value)}`)).map(m => btn(m.name, () => run(() => member(base, detail, m.id)))));
+  input.oninput = () => { clearTimeout(input.t); input.t = setTimeout(() => run(load), 300); };
+  view.replaceChildren(el("div", { className: "split" }, el("div", {}, input, list), detail));
+  await load();
 }
 
 async function member(base, view, id) {
   const path = `${base}/members/${id}`, d = await api(path);
-  const act = el("select", {}, ...["경고", "타임아웃10분", "닉네임", "역할추가", "역할제거", "추방", "차단"].map(a => el("option", {}, a)));
-  const text = el("input", { placeholder: "사유 또는 새 닉네임" });
-  const role = el("select", { hidden: true }, ...d.roles.map(r => el("option", { value: r.id }, r.name)));
-  act.onchange = () => role.hidden = !act.value.startsWith("역할");
-  const go = () => confirm(`${d.name} 님에게 '${act.value}' 작업을 할까요?`) && run(async () => {
-    await api(path, { act: act.value, text: text.value, role: role.value });
-    say("처리했어요.");
-    await (["추방", "차단"].includes(act.value) ? members(base, view) : member(base, view, id));
-  });
+  const act = el("select", {}, ...["경고", "타임아웃10분", "타임아웃해제", "닉네임", "역할추가", "역할제거", "음성끊기", "추방", "차단"].map(a => el("option", {}, a)));
+  const text = el("input", { placeholder: "사유 또는 새 닉네임" }), role = el("select", {}, ...d.roles.map(r => el("option", { value: r.id }, r.name)));
   view.replaceChildren(el("h2", {}, d.name), el("p", {}, d.info), el("p", {}, "역할: " + (d.has.join(", ") || "없음")),
-    el("div", { className: "row" }, act, role, text, btn("실행", go, "primary")), table(d.cases));
+    el("div", { className: "box form" }, act, role, text, btn("실행", () => confirm(`${d.name}: ${act.value} 할까요?`) && run(async () => {
+      await api(path, { act: act.value, text: text.value, role: role.value }); say("처리했어요."); await member(base, view, id);
+    }), "primary")), table(d.cases));
 }
 
-async function consults(base, view) {
-  view.replaceChildren(el("h2", {}, "상담 내역"), table(await api(base + "/consults")));
+async function consults(base, view) { view.replaceChildren(el("h2", {}, "상담 내역"), table(await api(base + "/consults"))); }
+
+async function commands(base, view) {
+  const meta = await api(base + "/meta");
+  const pick = list => el("select", {}, el("option", { value: "" }, "선택"), ...list.map(x => el("option", { value: x.id }, x.name)));
+  const make = { channel: () => pick(meta.channels), role: () => pick(meta.roles), title: () => el("input", { placeholder: "제목 / 이름" }),
+    num: () => el("input", { type: "number", min: 0, placeholder: "숫자" }), text: () => el("textarea", { placeholder: "내용" }) };
+  const list = [["announce", "공지 보내기", "channel title text"], ["purge", "메시지 청소 (개수)", "channel num"], ["slowmode", "슬로우모드 (초)", "channel num"],
+    ["lock", "채널 잠금", "channel"], ["unlock", "잠금 해제", "channel"], ["lockdown", "서버 전체 잠금", ""], ["unlockdown", "전체 잠금 해제", ""],
+    ["newchannel", "채널 만들기", "title"], ["newrole", "역할 만들기", "title"], ["welcome", "환영 메시지 ({user} {server} {count})", "channel title text"],
+    ["autorole", "자동 역할 (선택 없이 실행하면 해제)", "role"], ["log", "로그 채널 지정", "channel"], ["accountage", "최소 계정 나이 (일)", "num"]];
+  view.replaceChildren(...list.map(([cmd, label, names]) => {
+    const fields = names.split(" ").filter(Boolean).map(n => [n, make[n]()]);
+    return el("div", { className: "box form" }, el("b", {}, label), ...fields.map(f => f[1]), btn("실행", () => confirm(label + " 실행할까요?") && run(async () => {
+      await api(base + "/run", { cmd, ...Object.fromEntries(fields.map(([n, i]) => [n, i.value])) }); say("처리했어요.");
+    }), "primary"));
+  }));
 }
 
 async function settings(base, view) {

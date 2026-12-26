@@ -1,1 +1,1 @@
-window.API_URL = "https://rats-valid-hey-reduced.trycloudflare.com";
+window.API_URL = "https://logs-surface-environment-openings.trycloudflare.com";

@@ -1,1 +1,1 @@
-window.API_URL = "https://italiano-hybrid-latina-answered.trycloudflare.com";
+window.API_URL = "https://delayed-hart-knight-denied.trycloudflare.com";

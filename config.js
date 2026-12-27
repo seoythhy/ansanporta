@@ -1,1 +1,1 @@
-window.API_URL = "https://wild-military-joins-speeches.trycloudflare.com";
+window.API_URL = "https://caught-concentration-annotation-posts.trycloudflare.com";

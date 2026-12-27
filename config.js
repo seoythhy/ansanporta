@@ -1,1 +1,1 @@
-window.API_URL = "https://set-racial-kernel-buildings.trycloudflare.com";
+window.API_URL = "https://wild-military-joins-speeches.trycloudflare.com";

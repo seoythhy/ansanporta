@@ -60,34 +60,39 @@ function tabs(view, items) {
 const bars = n => Array.from({ length: n }, () => el("i"));
 
 async function login() {
-  const status = el("p", { className: "status" }, "봇 상태를 확인하는 중이에요."), actions = el("div", { className: "actions" }), corner = el("div", { className: "end" });
-  const title = el("span", {}, "서버 관리봇");
-  const features = [["보안", "서버 보안", "초대·피싱 링크와 금칙어 차단\n레이드와 테러 방지"], ["유저", "멤버 관리", "경고, 처벌, 역할, 닉네임\n메모와 조치 내역"],
-    ["상담", "DM 상담", "웹에서 바로 답장\n담당자 배정과 종료"], ["명령 실행", "웹에서 실행", "공지, 청소, 채널, 역할\n음성과 초대 관리"],
-    ["기록", "기록 확인", "처벌과 차단 목록\n초대와 감사 로그"], ["대시보드", "한눈에 현황", "멤버, 채널, 역할\n서버 통계 채널"]];
-  app.replaceChildren(el("div", { className: "lp" },
-    el("nav", {}, brand("관리자 콘솔"), el("a", { href: "#features" }, "기능"), el("a", { href: "#start" }, "시작하기"), corner),
+  const status = el("p", { className: "status" }, "봇 상태를 확인하는 중이에요."), actions = el("div", { className: "actions" });
+  const corner = el("div", { className: "end" }), bottom = el("div", { className: "actions" }), name = el("span", {}, "서버 관리봇");
+  const bubble = (cls, text, tag) => el("div", { className: "say " + cls }, el("span", {}, text), el("b", {}, tag));
+  const features = [["보안", "AI 문맥 판단", "욕설·패드립·사건 언급이\n나쁜 뜻인지 AI가 확인해요"], ["차단", "실시간 차단", "초대·피싱·위장 링크\n토큰과 개인정보 유출"], ["상태", "서버 감시", "레이드와 테러 방지\n권한 상승과 웹후크 변경"],
+    ["유저", "처벌 관리", "경고 누적과 자동 처벌\n메모와 조치 기록"], ["상담", "DM 상담", "사진·영상까지 전달\n웹에서 답장과 배정"], ["역할", "역할 메뉴", "버튼으로 받는 역할\n배너와 설명 꾸미기"],
+    ["시간", "자동화", "예약 공지와 기간 잠금\n고정 안내와 자동 스레드"], ["명령 실행", "웹 콘솔", "명령 권한을 골라 켜고\n채널과 음성까지 관리"]];
+  const ticker = "AI 문맥 판단  ◆  초대·피싱 차단  ◆  DM 상담  ◆  역할 메뉴  ◆  감사 로그  ◆  예약 공지  ◆  서버 백업  ◆  ".repeat(4);
+  const faq = [["누가 들어올 수 있나요?", "서버 소유자와 관리 역할이 있는 멤버만 들어올 수 있어요."], ["비밀번호를 저장하나요?", "아니요. 디스코드 로그인으로 계정만 확인해요."],
+    ["AI는 언제 메시지를 읽나요?", "감지 단어가 들어간 메시지를 판단할 때 앞선 대화 몇 줄과 함께 Google Gemini로 보내요."]];
+  app.replaceChildren(el("div", { className: "lp" }, el("div", { className: "orb o1" }), el("div", { className: "orb o2" }),
+    el("nav", {}, brand("관리자 콘솔"), el("a", { href: "#features" }, "기능"), el("a", { href: "#faq" }, "자주 묻는 질문"), corner),
     el("section", { className: "intro" },
-      el("div", {}, el("h1", {}, title, "로\n서버 운영을 한 화면에서"), el("p", {}, "보안, 처벌, 상담까지 관리 역할이 있는 멤버가 웹에서 바로 처리해요."), actions, status),
-      el("div", { className: "mock", ariaHidden: "true" }, el("div", { className: "ms" }, ...bars(7)),
-        el("div", { className: "mm" }, el("div", { className: "mc" }, ...bars(3)), el("div", { className: "mt" }, ...bars(5))))),
-    el("section", { className: "sec", id: "features" }, el("h2", {}, "할 수 있는 일"),
-      el("div", { className: "grid" }, ...features.map(([ic, name, desc]) => el("article", {}, icon(ic), el("h3", {}, name), el("p", {}, desc))))),
-    el("section", { className: "sec", id: "start" }, el("h2", {}, "시작하기"),
-      el("div", { className: "grid" }, ...[["1. 로그인", "디스코드 계정으로 로그인해요."], ["2. 권한 확인", "관리 역할이 있어야 들어올 수 있어요."], ["3. 관리", "왼쪽 메뉴에서 작업을 골라요."]]
-        .map(([a, b]) => el("article", {}, el("h3", {}, a), el("p", {}, b))))),
+      el("div", {}, el("span", { className: "chip" }, "AI가 함께 지키는 디스코드 서버"), el("h1", {}, name, "로\n", el("em", {}, "서버 운영을 가볍게")),
+        el("p", {}, "보안, 처벌, 상담, 역할까지 한 화면에서 관리해요."), actions, status),
+      el("div", { className: "demo" }, el("b", {}, "AI 문맥 판단 예시"),
+        bubble("ok", "세월호 희생자분들 잊지 않겠습니다", "추모 · 유지"), bubble("no", "(참사를 비웃는 말)", "사건 비하 · 삭제"),
+        bubble("ok", "아 오늘 렉 진짜 심하네", "감탄 · 유지"), bubble("no", "(상대 가족을 모욕하는 말)", "패드립 · 삭제"))),
+    el("div", { className: "ticker", ariaHidden: "true" }, el("div", {}, ticker)),
+    el("section", { className: "sec", id: "features" }, el("h2", {}, "이런 일을 해요"),
+      el("div", { className: "grid" }, ...features.map(([ic, t, d]) => el("article", {}, icon(ic), el("h3", {}, t), el("p", {}, d))))),
+    el("section", { className: "sec", id: "faq" }, el("h2", {}, "자주 묻는 질문"), ...faq.map(([q, a]) => el("details", {}, el("summary", {}, q), el("p", {}, a)))),
+    el("section", { className: "cta" }, el("h2", {}, "지금 서버를 확인해 보세요"), bottom),
     el("footer", {}, "서버 관리봇 관리자 콘솔")));
   try {
     const bot = await api("public");
-    title.textContent = bot.name;
+    name.textContent = bot.name;
     status.textContent = `● 정상 작동 중 · 멤버 ${bot.members.toLocaleString()}명`;
     const start = () => {
       const state = crypto.randomUUID();
       sessionStorage.setItem("state", state);
       location.href = "https://discord.com/oauth2/authorize?" + new URLSearchParams({ client_id: bot.id, response_type: "token", scope: "identify", redirect_uri: HOME, state });
     };
-    actions.append(btn("디스코드로 로그인", start, "primary"));
-    corner.append(btn("로그인", start, "primary"));
+    for (const box of [actions, corner, bottom]) box.append(btn("디스코드로 로그인", start, "primary"));
   } catch {
     status.textContent = window.API_URL.includes("여기에") ? "config.js 에 터널 주소를 넣어 주세요." : `● 봇에 연결할 수 없어요: ${window.API_URL}`;
     actions.append(btn("다시 시도", () => location.reload()));
@@ -102,8 +107,10 @@ async function dashboard() {
   const open = (name, page, q) => {
     navs.forEach(n => n.ariaCurrent = String(n.textContent === name));
     const view = el("div");
-    main.replaceChildren(el("div", { className: "top" }, el("h1", {}, name), el("div", { className: "me" }, el("i", {}, who[0].toUpperCase()), el("span", {}, who), btn("나가기", logout))), view);
-    run(() => page(base, view, q));
+    sessionStorage.setItem("menu", name);
+    main.replaceChildren(el("div", { className: "top" }, el("h1", {}, name), btn("새로고침", () => open(name, page, q)), el("div", { className: "me" }, el("i", {}, who[0].toUpperCase()), el("span", {}, who), btn("나가기", logout))), view);
+    main.classList.add("loading");
+    run(() => page(base, view, q)).finally(() => main.classList.remove("loading"));
   };
   const search = el("input", { placeholder: "메뉴·유저 검색  Ctrl+K" });
   search.oninput = () => navs.forEach(b => b.hidden = !b.textContent.includes(search.value.trim()));
@@ -120,7 +127,7 @@ async function dashboard() {
     const b = btn("", () => open(name, page)); b.append(icon(ic), name); navs.push(b); return b;
   })));
   app.replaceChildren(el("div", { className: "console" }, side, main));
-  navs[0].click();
+  (navs.find(n => n.textContent === sessionStorage.getItem("menu")) || navs[0]).click();
 }
 
 async function home(base, view) {
@@ -130,36 +137,117 @@ async function home(base, view) {
     el("h3", {}, "최근 처벌"), table(d.cases), el("h3", {}, "역할"), table(d.roles));
 }
 
+const level = n => n >= 10 ? "red" : n >= 5 ? "yellow" : "green"; // 4건 이하 초록, 5~9건 노랑, 10건 이상 빨강
+const row = (...kids) => el("div", { className: "btns" }, ...kids);
+
 async function members(base, view, q = "") {
-  const list = el("div", { className: "card list" }), detail = el("div", {}, el("p", { className: "empty" }, "왼쪽에서 유저를 선택하세요."));
-  const input = el("input", { value: q, placeholder: "유저 검색" });
-  const order = select([["name", "이름순"], ["id", "가입 계정순"]]);
-  const load = async () => {
-    const found = await api(`${base}/members?q=${encodeURIComponent(input.value)}`);
-    found.sort((a, b) => order.value === "name" ? a.name.localeCompare(b.name) : a.id.localeCompare(b.id));
-    list.replaceChildren(...found.map(m => {
-      const b = el("button", { onclick: () => { [...list.children].forEach(x => x.ariaCurrent = String(x === b)); run(() => member(base, detail, m.id)); } }, m.name, el("small", {}, m.id));
+  const list = el("div", { className: "card list members" }), total = el("small", {});
+  const detail = el("div", {}, el("p", { className: "empty" }, "왼쪽에서 유저를 선택하세요."));
+  const input = el("input", { value: q, placeholder: "이름 · 고번 · ID 검색" });
+  const order = select([["no", "고번순"], ["count", "기록 많은순"], ["name", "이름순"]]);
+  const color = select([["", "전체"], ["green", "초록 (0~4건)"], ["yellow", "노랑 (5~9건)"], ["red", "빨강 (10건 이상)"]]);
+  let rows = [];
+  const draw = () => {
+    const shown = rows.filter(m => !color.value || level(m.count) === color.value);
+    if (order.value === "count") shown.sort((a, b) => b.count - a.count);
+    if (order.value === "name") shown.sort((a, b) => a.name.localeCompare(b.name, "ko"));
+    total.textContent = `${shown.length}명`;
+    list.replaceChildren(...shown.map(m => {
+      const b = el("button", { title: m.name, onclick: () => { [...list.children].forEach(x => x.ariaCurrent = String(x === b)); run(() => member(base, detail, m.id, load)); } },
+        el("span", { className: "name" }, m.name), el("span", { className: "lv " + level(m.count || 0) }, String(m.count || 0)));
       return b;
     }));
   };
+  const load = async () => { rows = await api(`${base}/members?q=${encodeURIComponent(input.value)}`); draw(); };
   input.oninput = () => { clearTimeout(input.t); input.t = setTimeout(() => run(load), 300); };
-  order.onchange = () => run(load);
-  view.append(el("div", { className: "split" }, el("div", {}, input, order, list), detail));
+  order.value = "no"; color.value = "";
+  order.onchange = color.onchange = draw;
+  view.append(el("div", { className: "split wide" }, el("div", {}, input, row(order, color), total, list), detail));
   await load();
 }
 
-async function member(base, view, id) {
+async function member(base, view, id, reload) {
   const path = `${base}/members/${id}`, d = await api(path);
-  const act = select(["경고", "타임아웃10분", "타임아웃해제", "닉네임", "역할추가", "역할제거", "음성끊기", "메모", "기록삭제", "추방", "차단"].map(a => [a, a]));
-  const role = select(d.roles.map(r => [r.id, r.name])), text = el("input", { placeholder: "사유 · 새 닉네임 · 메모 · 삭제할 기록 번호" });
-  const save = btn("실행", () => confirm(`${d.name}: ${act.value} 할까요?`) && run(async () => {
-    await api(path, { act: act.value, text: text.value, role: role.value }); say("처리했어요."); await member(base, view, id);
-  }), "primary");
-  view.replaceChildren(el("div", { className: "head" }, el("div", {}, el("h2", {}, d.name), el("span", { className: "badge" }, `기록 ${d.cases.length}건`)), save));
-  tabs(view, [
-    ["기본", () => card(line("정보", el("span", {}, d.info)), line("역할", roleList(d.has)))],
-    ["조치", () => card(line("작업", act), line("역할", role), line("사유 / 닉네임", text))],
-    ["기록", () => table(d.cases)], ["메모", () => table(d.notes)]]);
+  const send = (act, text = "", role = "") => confirm(`${d.name} — ${act} 할까요?`) && run(async () => {
+    await api(path, { act, text, role }); say("처리했어요."); await member(base, view, id, reload); if (reload) await reload();
+  });
+  const reason = el("input", { placeholder: "사유 (선택)" }), nick = el("input", { placeholder: "새 닉네임" }), memo = el("input", { placeholder: "메모 내용" });
+  const role = select(d.roles.map(r => [r.id, r.name]));
+  const quick = [["경고", "경고"], ["타임아웃10분", "타임아웃 10분"], ["타임아웃해제", "타임아웃 해제"], ["음성끊기", "음성 끊기"], ["추방", "추방", "danger"], ["차단", "차단", "danger"]]
+    .map(([act, label, cls]) => btn(label, () => send(act, reason.value), cls));
+  view.replaceChildren(
+    el("div", { className: "head" }, el("h2", {}, d.name), row(el("span", { className: "lv " + level(d.cases.length) }, `기록 ${d.cases.length}건`),
+      btn("ID 복사", () => navigator.clipboard.writeText(id).then(() => say("복사했어요."))))),
+    card(line("빠른 조치", row(reason, ...quick))),
+    card(line("역할", row(role, btn("추가", () => send("역할추가", "", role.value)), btn("제거", () => send("역할제거", "", role.value)))),
+      line("닉네임", row(nick, btn("변경", () => send("닉네임", nick.value)))), line("메모", row(memo, btn("저장", () => send("메모", memo.value))))),
+    el("h3", {}, "처벌 기록"), d.cases.length ? card(...d.cases.map(c => line(`#${c.번호} ${c.처벌}`, row(el("span", {}, c.사유), btn("삭제", () => send("기록삭제", String(c.번호))))))) : el("p", { className: "empty" }, "기록이 없어요."),
+    el("h3", {}, "메모"), table(d.notes),
+    el("h3", {}, "정보"), card(line("계정", el("span", {}, d.info)), line("보유 역할", roleList(d.has))));
+}
+
+function pick(list) {
+  const s = select([["", "선택"]]), groups = {};
+  for (const x of list) {
+    const option = el("option", { value: x.id }, x.name);
+    if (!x.group) { s.append(option); continue; }
+    if (!groups[x.group]) s.append(groups[x.group] = el("optgroup", { label: x.group }));
+    groups[x.group].append(option);
+  }
+  return s;
+}
+
+const readFile = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok({ name: f.name, data: r.result.split(",")[1] }); r.onerror = no; r.readAsDataURL(f); });
+
+async function welcomePage(base, view) {
+  const meta = await api(base + "/meta"), saved = await api(base + "/data/welcome");
+  tabs(view, ["입장", "퇴장"].map(kind => [kind, () => {
+    const s = saved[kind] || {};
+    const channel = pick(meta.channels), content = el("input", { value: s.content || "", placeholder: "예: {user} 님 환영해요" });
+    const body = el("textarea", { value: s.body || "", placeholder: "{user} {username} {server} {count} 를 쓸 수 있어요" });
+    const file = el("input", { type: "file", accept: ".png,.jpg,.jpeg,.gif,.webp,.mp4,.mov,.webm" });
+    const current = el("small", {}, s.image ? `등록된 파일: ${s.image}` : "등록된 파일 없음");
+    channel.value = s.channel || "";
+    const send = async (cmd, extra = {}) => {
+      await api(base + "/run", { cmd, kind, ...extra }); say("처리했어요.");
+      if (cmd !== "wtest") { Object.assign(saved, await api(base + "/data/welcome")); current.textContent = saved[kind]?.image ? `등록된 파일: ${saved[kind].image}` : "등록된 파일 없음"; }
+    };
+    const save = btn("저장", () => run(async () => {
+      const f = file.files[0];
+      if (f && f.size > 10e6) return say("파일은 10MB 이하만 올릴 수 있어요.");
+      await send("wsave", { channel: channel.value, title: content.value, text: body.value, file: f && await readFile(f) });
+    }), "primary");
+    return card(line("채널", channel), line("임베드 위 문구", content), line("본문", body), line("파일 (사진·GIF·영상)", row(file, current)),
+      line("", row(save, btn("테스트 보내기", () => run(() => send("wtest"))), btn("파일 빼기", () => run(() => send("wfileoff"))))));
+  }]));
+  view.append(...await forms(base, "autorole:자동 역할 (선택 없으면 해제):role|welcome_off:환영·퇴장 모두 끄기:"));
+}
+
+const MARK = { text: "#", news: "#", voice: "🔊", stage_voice: "🎙", forum: "💬" };
+
+async function channelPage(base, view) {
+  const panel = el("div", {}, el("p", { className: "empty" }, "채널이나 카테고리를 누르면 바로 관리할 수 있어요."));
+  const list = el("div", { className: "card tree" });
+  const load = async () => {
+    const item = (c, cls) => { const b = btn("", () => manage(base, panel, c, load), cls); b.append(el("i", {}, MARK[c.type] || "▾"), c.name); return b; };
+    list.replaceChildren(...(await api(base + "/data/tree")).flatMap(cat => [cat.id ? item({ id: cat.id, name: cat.name, type: "category" }, "cat") : null, ...cat.channels.map(c => item(c))]).filter(Boolean));
+  };
+  view.append(el("div", { className: "split wide" }, list, panel), ...await forms(base, "newchannel:채널 만들기:title|newcategory:카테고리 만들기:title|slowmodeall:전체 채널 슬로우모드 (초):num"));
+  await load();
+}
+
+function manage(base, panel, c, reload) {
+  const send = (label, cmd, extra = {}) => confirm(`${c.name}: ${label} 할까요?`) && run(async () => {
+    await api(base + "/run", { cmd, channel: c.id, ...(c.type === "voice" && { voice: c.id }), ...extra }); say("처리했어요."); await reload();
+  });
+  const b = (label, cmd, cls) => btn(label, () => send(label, cmd), cls);
+  const name = el("input", { value: c.name }), topic = el("input", { placeholder: "새 주제" }), num = el("input", { type: "number", min: 0, placeholder: c.type === "voice" ? "인원 (0=제한 없음)" : "초" });
+  const lines = [line("이름", row(name, btn("변경", () => send("이름 변경", "rename", { title: name.value }))))];
+  if (c.type === "voice") lines.push(line("입장", row(num, btn("잠금", () => send("음성 잠금", "voicelock", { title: "lock", num: num.value })), btn("해제", () => send("음성 잠금 해제", "voicelock", { title: "unlock", num: num.value })))));
+  else if (c.type !== "category") lines.push(line("주제", row(topic, btn("변경", () => send("주제 변경", "topic", { text: topic.value })))),
+    line("슬로우모드", row(num, btn("적용", () => send("슬로우모드", "slowmode", { num: num.value })))), line("채팅", row(b("잠금", "lock"), b("잠금 해제", "unlock"))));
+  lines.push(line("보기", row(b("숨기기", "hide"), b("숨김 해제", "unhide"))), line("삭제", row(c.type === "category" ? "" : b("내용 초기화", "nuke", "danger"), b("삭제", "delchannel", "danger"))));
+  panel.replaceChildren(el("h2", {}, c.name), card(...lines));
 }
 
 const roleList = roles => !roles.length ? el("span", {}, "없음") : el("ol", { className: "roles" }, ...roles.map((r, i) => {
@@ -198,7 +286,6 @@ async function consult(base, view, no) {
 
 async function forms(base, specs) {
   const meta = await api(base + "/meta");
-  const pick = list => select([["", "선택"], ...list.map(x => [x.id, x.name])]);
   const make = { channel: () => ["채널", pick(meta.channels)], voice: () => ["음성 채널", pick(meta.voices)], voice2: () => ["도착 채널", pick(meta.voices)],
     role: () => ["역할", pick(meta.roles)], roles: () => { const s = pick(meta.roles); s.multiple = true; s.size = 8; return ["역할 (Ctrl+클릭)", s]; },
     title: () => ["이름 / 값", el("input")], user: () => ["유저 ID", el("input", { inputMode: "numeric" })], num: () => ["숫자", el("input", { type: "number", min: 0 })], text: () => ["내용", el("textarea")] };
@@ -249,14 +336,15 @@ const MENU = [
     ["기간제", "시간", page("timers", "temprole:임시 역할 (값=1d, 2h):user role title")]]],
   ["메시지", [["공지", "공지", page(null, "announce:임베드 공지:channel title text|infopanel:안내 패널:channel title text")],
     ["청소", "청소", page(null, "purge:메시지 청소 (개수):channel num|purgeby:골라 청소 (값=봇·링크·파일):channel title num|purgeuser:유저 메시지 전체 삭제 (숫자=시간):user num")],
-    ["환영·퇴장", "환영", page(null, "welcome:입장 메시지 {user} {server} {count}:channel title text|welcome_leave:퇴장 메시지:channel title text|welcome_off:환영·퇴장 끄기:|autorole:자동 역할 (선택 없으면 해제):role")],
+    ["환영·퇴장", "환영", welcomePage],
     ["역할 패널", "패널", page(null, "rolepanel:역할 선택 패널:channel title text roles|reactionrole:반응 역할 (값=메시지 링크, 내용=이모지):title text role|verifypanel:인증 패널:channel role text")]]],
-  ["채널", [["채널 관리", "채널", page("channels", "newchannel:채널 만들기:title|newcategory:카테고리 만들기:title|rename:이름 변경:channel title|topic:주제 변경:channel text|delchannel:채널 삭제:channel|nuke:채널 초기화 (메시지 전부 삭제):channel|slowmode:슬로우모드 (초):channel num|lock:잠금:channel|unlock:잠금 해제:channel|hide:숨기기:channel|unhide:숨김 해제:channel|slowmodeall:전체 채널 슬로우모드 (초):num")],
+  ["채널", [["채널 관리", "채널", channelPage],
     ["음성 관리", "음성", page("voice", "move:이동:user voice|moveall:전체 이동:voice voice2|vmute:마이크 끄기:user|vunmute:마이크 켜기:user|deafen:헤드셋 차단:user|undeafen:헤드셋 해제:user|disconnect:연결 끊기:user|voicelock:음성 채널 잠금 (값=lock·unlock, 숫자=인원 제한):voice title num")],
     ["초대 링크", "링크", page("invites", "invitedelete:초대 삭제 (값=코드):title")]]],
   ["보안", [["자동 차단", "보안", settings],
     ["잠금·예외", "차단", page(null, "lockdown:서버 전체 잠금:|unlockdown:전체 잠금 해제:|whitelist:검열 예외 추가·해제:channel role user|accountage:최소 계정 나이 (일):num|prune:비활성 멤버 정리 (7~30일):num")],
     ["감사 로그", "기록", page("audit")],
+    ["AI 필터", "상태", page("aiwords", "aiwords:감지 단어 바꾸기 (값=욕설·패드립·사건, 내용=쉼표 구분):title text")],
     ["세부 설정", "설정", page(null, "warndays:경고 자동 만료 (일, 0=끔):num|raidn:레이드 감지 인원 (10초 안):num|nuken:테러방지 작업 횟수:num|badmin:금칙어 타임아웃 (분, 0=끔):num|logignore:로그 제외 채널 켜기·끄기:channel")]]],
   ["자동화", [["예약·자동화", "시간", page(null, "schedule:예약 공지 (값=1h, 2d):channel title text|templock:기간 잠금 (값=30m):channel title|sticky:고정 안내 (내용 비우면 해제):channel text|mediaonly:사진 전용 채널 켜기·끄기:channel|autothread:자동 스레드 켜기·끄기:channel")],
     ["백업", "기록", backup]]],

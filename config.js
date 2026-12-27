@@ -1,1 +1,1 @@
-window.API_URL = "https://delayed-hart-knight-denied.trycloudflare.com";
+window.API_URL = "https://concentrate-underlying-savings-friends.trycloudflare.com";

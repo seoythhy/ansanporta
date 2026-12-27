@@ -1,1 +1,1 @@
-window.API_URL = "https://miniature-photographic-army-timing.trycloudflare.com";
+window.API_URL = "https://respected-avatar-buried-postage.trycloudflare.com";

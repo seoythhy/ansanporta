@@ -46,3 +46,8 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 14p
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}.stats .card{padding:14px 16px}.stats span{color:var(--sub);font-size:12px}.stats b{display:block;font-size:24px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px}#toast:empty{display:none}
 @media(max-width:760px){.console,.split{grid-template-columns:minmax(0,1fr)}aside{position:static;height:auto}main{padding:16px 12px}.line{grid-template-columns:1fr;gap:4px}.list{max-height:240px}}
+[hidden]{display:none!important}.mark{stroke:none}
+aside nav button{padding:6px 12px}aside small.group{padding-top:10px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}.top h1{margin:0}.top .me{margin:0}
+.cmd{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 14px;border-bottom:1px solid var(--line)}.cmd small{display:block;color:var(--sub)}
+main>div>input{width:100%;margin-bottom:10px}select[multiple]{width:100%}

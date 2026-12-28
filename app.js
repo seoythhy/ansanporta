@@ -60,42 +60,35 @@ function tabs(view, items) {
 const bars = n => Array.from({ length: n }, () => el("i"));
 
 async function login() {
-  const status = el("p", { className: "status" }, "봇 상태를 확인하는 중이에요."), actions = el("div", { className: "actions" });
-  const corner = el("div", { className: "end" }), bottom = el("div", { className: "actions" }), name = el("span", {}, "서버 관리봇");
-  const bubble = (cls, text, tag) => el("div", { className: "say " + cls }, el("span", {}, text), el("b", {}, tag));
-  const features = [["보안", "AI 문맥 판단", "욕설·패드립·사건 언급이\n나쁜 뜻인지 AI가 확인해요"], ["차단", "실시간 차단", "초대·피싱·위장 링크\n토큰과 개인정보 유출"], ["상태", "서버 감시", "레이드와 테러 방지\n권한 상승과 웹후크 변경"],
-    ["유저", "처벌 관리", "경고 누적과 자동 처벌\n메모와 조치 기록"], ["상담", "DM 상담", "사진·영상까지 전달\n웹에서 답장과 배정"], ["역할", "역할 메뉴", "버튼으로 받는 역할\n배너와 설명 꾸미기"],
-    ["시간", "자동화", "예약 공지와 기간 잠금\n고정 안내와 자동 스레드"], ["명령 실행", "웹 콘솔", "명령 권한을 골라 켜고\n채널과 음성까지 관리"]];
-  const ticker = "AI 문맥 판단  ◆  초대·피싱 차단  ◆  DM 상담  ◆  역할 메뉴  ◆  감사 로그  ◆  예약 공지  ◆  서버 백업  ◆  ".repeat(4);
-  const faq = [["누가 들어올 수 있나요?", "서버 소유자와 관리 역할이 있는 멤버만 들어올 수 있어요."], ["비밀번호를 저장하나요?", "아니요. 디스코드 로그인으로 계정만 확인해요."],
-    ["AI는 언제 메시지를 읽나요?", "감지 단어가 들어간 메시지를 판단할 때 앞선 대화 몇 줄과 함께 Google Gemini로 보내요."]];
-  app.replaceChildren(el("div", { className: "lp" }, el("div", { className: "orb o1" }), el("div", { className: "orb o2" }),
-    el("nav", {}, brand("관리자 콘솔"), el("a", { href: "#features" }, "기능"), el("a", { href: "#faq" }, "자주 묻는 질문"), corner),
-    el("section", { className: "intro" },
-      el("div", {}, el("span", { className: "chip" }, "AI가 함께 지키는 디스코드 서버"), el("h1", {}, name, "로\n", el("em", {}, "서버 운영을 가볍게")),
-        el("p", {}, "보안, 처벌, 상담, 역할까지 한 화면에서 관리해요."), actions, status),
-      el("div", { className: "demo" }, el("b", {}, "AI 문맥 판단 예시"),
-        bubble("ok", "세월호 희생자분들 잊지 않겠습니다", "추모 · 유지"), bubble("no", "(참사를 비웃는 말)", "사건 비하 · 삭제"),
-        bubble("ok", "아 오늘 렉 진짜 심하네", "감탄 · 유지"), bubble("no", "(상대 가족을 모욕하는 말)", "패드립 · 삭제"))),
-    el("div", { className: "ticker", ariaHidden: "true" }, el("div", {}, ticker)),
-    el("section", { className: "sec", id: "features" }, el("h2", {}, "이런 일을 해요"),
-      el("div", { className: "grid" }, ...features.map(([ic, t, d]) => el("article", {}, icon(ic), el("h3", {}, t), el("p", {}, d))))),
-    el("section", { className: "sec", id: "faq" }, el("h2", {}, "자주 묻는 질문"), ...faq.map(([q, a]) => el("details", {}, el("summary", {}, q), el("p", {}, a)))),
-    el("section", { className: "cta" }, el("h2", {}, "지금 서버를 확인해 보세요"), bottom),
-    el("footer", {}, "서버 관리봇 관리자 콘솔")));
+  const status = el("p", { className: "status" }, "연결을 확인하고 있어요."), cta = el("div", { className: "cta-row" }), corner = el("div", { className: "end" });
+  const name = el("b", {}, "서버 관리봇");
+  const tile = (n, mark) => el("i", { className: "tile t" + n, ariaHidden: "true" }, mark);
+  const bubble = (cls, text, result) => el("div", { className: "say " + cls }, el("span", {}, text), el("b", {}, result));
+  const rows = [["검열", "모든 메시지를 확인하고 나쁜 뜻일 때만 지워요."], ["보안", "초대·피싱 링크, 레이드, 테러를 막아요."], ["복구", "채널, 역할, 권한을 백업해 두고 되살려요."],
+    ["상담", "DM으로 받고 담당자를 배정해요."], ["관리", "처벌, 역할, 채널, 운영진 권한을 웹에서 바꿔요."]];
+  app.replaceChildren(el("div", { className: "lp" },
+    el("section", { className: "blue" },
+      el("nav", {}, brand("관리자 콘솔"), el("div", { className: "links" }, el("a", { href: "#judge" }, "검열 방식"), el("a", { href: "#features" }, "기능")), corner),
+      tile(1, "="), tile(2, "{"), tile(3, "/"), tile(4, "›"), tile(5, "#"),
+      el("div", { className: "center" }, el("h1", {}, "서버 관리, 봇 하나로"), el("p", {}, name, "이 메시지를 확인하고 서버를 지켜요."), cta, status)),
+    el("section", { className: "plain", id: "judge" }, el("h2", {}, "봇이 모든 메시지를 확인해요"), el("p", {}, "단어만 보지 않고 말의 뜻을 판단해요."),
+      card(bubble("ok", "세월호 희생자분들 잊지 않겠습니다", "추모라서 유지"), bubble("no", "(참사를 비웃는 말)", "사건 비하라서 삭제"),
+        bubble("ok", "아 오늘 렉 진짜 심하네", "감탄이라서 유지"), bubble("no", "(상대 가족을 모욕하는 말)", "패드립이라서 삭제"))),
+    el("section", { className: "plain", id: "features" }, el("h2", {}, "할 수 있는 일"), el("dl", {}, ...rows.map(([a, b]) => el("div", {}, el("dt", {}, a), el("dd", {}, b))))),
+    el("footer", {}, "검열을 위해 서버 메시지가 Google Gemini로 전송돼요.")));
   try {
     const bot = await api("public");
     name.textContent = bot.name;
-    status.textContent = `● 정상 작동 중 · 멤버 ${bot.members.toLocaleString()}명`;
+    status.textContent = `정상 작동 중이에요. 멤버 ${bot.members.toLocaleString()}명`;
     const start = () => {
       const state = crypto.randomUUID();
       sessionStorage.setItem("state", state);
       location.href = "https://discord.com/oauth2/authorize?" + new URLSearchParams({ client_id: bot.id, response_type: "token", scope: "identify", redirect_uri: HOME, state });
     };
-    for (const box of [actions, corner, bottom]) box.append(btn("디스코드로 로그인", start, "primary"));
+    for (const box of [cta, corner]) box.append(btn("디스코드로 로그인", start));
   } catch {
-    status.textContent = window.API_URL.includes("여기에") ? "config.js 에 터널 주소를 넣어 주세요." : `● 봇에 연결할 수 없어요: ${window.API_URL}`;
-    actions.append(btn("다시 시도", () => location.reload()));
+    status.textContent = window.API_URL.includes("여기에") ? "config.js 에 터널 주소를 넣어 주세요." : `봇에 연결할 수 없어요: ${window.API_URL}`;
+    cta.append(btn("다시 시도", () => location.reload()));
   }
 }
 
@@ -318,11 +311,43 @@ async function commandList(base, view) {
   view.append(el("p", {}, `전체 ${d.commands.length}개 · 디스코드에서 누가 쓸 수 있는지 정해요.`), input, box);
 }
 
-async function backup(base, view) {
-  view.append(card(line("역할·채널·권한 구조", btn("JSON 내려받기", () => run(async () => {
-    const data = await api(base + "/data/backup");
-    el("a", { href: URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" })), download: "server-backup.json" }).click();
-  }), "primary"))));
+async function backupPage(base, view) {
+  const d = await api(base + "/data/backups");
+  const reload = async () => { view.replaceChildren(); await backupPage(base, view); };
+  const act = (msg, body) => confirm(msg) && run(async () => { await api(base + "/run", body); say("시작했어요. 잠시 후 새로고침하세요."); await reload(); });
+  view.append(el("p", {}, d.status || "6시간마다 자동으로 저장해요. 메시지는 복구되지 않아요."),
+    row(btn("지금 백업", () => run(async () => { await api(base + "/run", { cmd: "backup_save" }); say("저장했어요."); await reload(); }), "primary")),
+    el("h3", {}, "저장된 백업"), ...(d.items || []).map(b => card(line(`${b.시각} · ${b.종류}`, row(el("span", {}, `채널 ${b.채널} · 역할 ${b.역할} · 멤버 ${b.멤버}`),
+      btn("복구", () => act("빠진 채널·역할·권한을 복구할까요?", { cmd: "backup_restore", title: b.id })),
+      btn("복구 + 새로 생긴 것 삭제", () => act("이 백업 뒤에 만들어진 채널과 역할이 모두 삭제돼요. 계속할까요?", { cmd: "backup_restore", title: b.id, text: "purge" }), "danger"))))));
+}
+
+async function historyPage(base, view) {
+  const h = await api(base + "/data/history");
+  if (!h.length) return view.append(el("p", { className: "empty" }, "3분마다 기록해요. 잠시 뒤 다시 확인하세요."));
+  const ns = h.map(x => x.n), min = Math.min(...ns), max = Math.max(...ns);
+  const points = ns.map((n, i) => `${(i / (ns.length - 1 || 1)) * 600},${140 - ((n - min) / (max - min || 1)) * 120}`).join(" ");
+  const chart = el("div", { className: "card chart" });
+  chart.innerHTML = `<svg viewBox="0 0 600 160" preserveAspectRatio="none"><polyline points="${points}"/></svg>`;
+  view.append(el("p", {}, `현재 ${ns.at(-1)}명 · 최저 ${min} · 최고 ${max} (최근 24시간)`), chart);
+}
+
+async function permsPage(base, view) {
+  const d = await api(base + "/data/perms");
+  const reload = async () => { view.replaceChildren(); await permsPage(base, view); };
+  const act = (body, msg) => confirm(msg) && run(async () => { await api(base + "/run", body); say("저장했어요."); await reload(); });
+  const group = (kind, title, can) => {
+    const role = pick(d.roles), user = pick(d.members);
+    const list = d[kind].map(x => line(x.name, x.fixed ? el("small", {}, "config.py에 설정됨") : can ? row(btn("빼기", () => act({ cmd: "staff_remove", title: kind, role: x.id }, `${x.name} 을(를) 뺄까요?`), "danger")) : el("span", {})));
+    const add = can ? [line("역할 추가", row(role, btn("추가", () => role.value && act({ cmd: "staff_add", title: kind, role: role.value }, "추가할까요?")))),
+      line("유저 추가", row(user, btn("추가", () => user.value && act({ cmd: "staff_add", title: kind, user: user.value }, "추가할까요?"))))] : [];
+    return [el("h3", {}, title), card(...list, ...add)];
+  };
+  const target = pick(d.roles), boxes = d.keys.map(([key, label]) => [key, el("input", { type: "checkbox" }), label]);
+  target.onchange = () => { const r = d.roles.find(x => x.id === target.value); boxes.forEach(([k, b]) => b.checked = !!r && r.perms.includes(k)); };
+  view.append(...group("admins", "관리자 (서버 소유자만 변경)", d.owner), ...group("mods", "모더", true),
+    el("h3", {}, "디스코드 역할 권한"), card(line("역할", target), ...boxes.map(([, b, label]) => line(label, b)),
+      line("", row(btn("권한 저장", () => target.value && act({ cmd: "roleperms", role: target.value, perms: boxes.filter(([, b]) => b.checked).map(([k]) => k) }, "이 역할의 권한을 바꿀까요?"), "primary")))));
 }
 
 const MENU = [
@@ -344,11 +369,14 @@ const MENU = [
   ["보안", [["자동 차단", "보안", settings],
     ["잠금·예외", "차단", page(null, "lockdown:서버 전체 잠금:|unlockdown:전체 잠금 해제:|whitelist:검열 예외 추가·해제:channel role user|accountage:최소 계정 나이 (일):num|prune:비활성 멤버 정리 (7~30일):num")],
     ["감사 로그", "기록", page("audit")],
-    ["AI 필터", "상태", page("aiwords", "aiwords:감지 단어 바꾸기 (값=욕설·패드립·사건, 내용=쉼표 구분):title text")],
+    ["검열 단어", "상태", page("aiwords", "aiwords:감지 단어 바꾸기 (값=욕설·패드립·사건, 내용=쉼표 구분):title text")],
     ["세부 설정", "설정", page(null, "warndays:경고 자동 만료 (일, 0=끔):num|raidn:레이드 감지 인원 (10초 안):num|nuken:테러방지 작업 횟수:num|badmin:금칙어 타임아웃 (분, 0=끔):num|logignore:로그 제외 채널 켜기·끄기:channel")]]],
   ["자동화", [["예약·자동화", "시간", page(null, "schedule:예약 공지 (값=1h, 2d):channel title text|templock:기간 잠금 (값=30m):channel title|sticky:고정 안내 (내용 비우면 해제):channel text|mediaonly:사진 전용 채널 켜기·끄기:channel|autothread:자동 스레드 켜기·끄기:channel")],
-    ["백업", "기록", backup]]],
+    ["백업·복구", "기록", backupPage], ["인원 추이", "상태", historyPage]]],
   ["봇", [["명령어 관리", "명령 실행", commandList],
+    ["상담 종류", "상담", page("ctypes", "ctype_add:종류 추가 (값=이름, 내용=항목 쉼표 구분):title text|ctype_remove:종류 숨기기 (값=이름):title")],
+    ["역할 메뉴", "패널", page("menus", "menu_save:메뉴 만들기 (값=이름, 내용=설명):title text|menu_role:역할 넣기 (값=이름, 내용=이모지):title role text|menu_send:게시 (값=이름):channel title|menu_delete:삭제 (값=이름):title")],
+    ["권한 관리", "보안", permsPage], ["점검", "상태", page("diagnose", "ignoretoggle:명령어 차단 켜기·끄기:channel role user")],
     ["서버 설정", "설정", page(null, "log:로그 채널:channel|consultsetup:상담 패널 만들기:channel|stats_on:통계 채널 만들기:|stats_add:카운터 추가 (값=total·human·bot·boost·channel·role·date):title text|stats_off:통계 채널 삭제:|dashrole:대시보드 역할 (소유자):role")]]]
 ];
 

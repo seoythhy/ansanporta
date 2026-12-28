@@ -1,1 +1,1 @@
-window.API_URL = "https://concentrate-underlying-savings-friends.trycloudflare.com";
+window.API_URL = "https://fuzzy-cannon-bite-geology.trycloudflare.com";

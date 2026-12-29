@@ -1,1 +1,1 @@
-window.API_URL = "https://fuzzy-cannon-bite-geology.trycloudflare.com";
+window.API_URL = "https://economies-annual-bookmarks-totally.trycloudflare.com";

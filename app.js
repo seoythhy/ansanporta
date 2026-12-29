@@ -59,6 +59,10 @@ function tabs(view, items) {
 
 const bars = n => Array.from({ length: n }, () => el("i"));
 
+const setTheme = mode => { document.documentElement.dataset.theme = mode; localStorage.setItem("theme", mode); };
+const themeButton = () => btn("🌓 다크 모드", () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
+setTheme(localStorage.getItem("theme") || (window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+
 // ── 로그인 전: 회사 홈페이지처럼 여러 페이지 ──
 let botName = window.BOT_NAME || localStorage.getItem("botName") || "서버 관리봇", botInfo = null, botError = "";
 
@@ -78,12 +82,13 @@ const FEATURES = [["메시지 검열", "수정한 글까지 확인하고 나쁜 
 
 function homePage() {
   const card_ = (pos, text, badge, tone) => el("div", { className: "float " + pos, ariaHidden: "true" }, el("span", {}, text), el("b", { className: tone }, badge));
-  return [el("section", { className: "hero" },
+  const hero = el("section", { className: "hero", onpointermove: e => { hero.style.setProperty("--mx", e.clientX / innerWidth - .5); hero.style.setProperty("--my", e.clientY / innerHeight - .5); } },
+    el("div", { className: "halo", ariaHidden: "true" }, logo()), card_("back b1", "새 멤버가 들어왔어요", "환영", "info"), card_("back b2", "(피싱 링크)", "삭제", "no"), card_("back b3", "좋은 아침이에요", "유지", "ok"),
     card_("f1", "안녕하세요, 반가워요", "유지", "ok"), card_("f2", "(광고 초대 링크)", "삭제", "no"), card_("f3", "문의드릴게 있어요", "상담 접수", "info"), card_("f4", "(상대를 비하하는 말)", "삭제", "no"),
     el("h1", {}, "서버는 안전하게,\n관리는 간단하게"), el("p", {}, `메시지를 살피고 서버를 지키는 ${botName}`),
     el("div", { className: "hero-actions" }, el("button", { className: "pill solid", onclick: startLogin }, "디스코드로 로그인"), el("a", { className: "pill", href: "#features" }, "기능 둘러보기")),
-    botError ? el("small", {}, botError) : null),
-    block("이런 일을 맡아요", items(FEATURES.slice(0, 3)), el("a", { className: "more", href: "#features" }, "전체 기능 보기"))];
+    botError ? el("small", {}, botError) : null);
+  return [hero, block("이런 일을 맡아요", items(FEATURES.slice(0, 3)), el("a", { className: "more", href: "#features" }, "전체 기능 보기"))];
 }
 const aboutPage = () => [pageHead(`${botName} 소개`, "운영진의 일을 덜어 주는 디스코드 서버 관리 봇이에요."),
   block("지키는 원칙", items([["안전하게", "위험한 행동을 빠르게 막고 되돌릴 수 있게 준비해요."], ["간단하게", "복잡한 명령어 대신 웹에서 눌러 관리해요."], ["투명하게", "처벌과 설정 변경은 로그로 남겨요."]]))];
@@ -105,7 +110,7 @@ function site() {
   app.replaceChildren(el("div", { className: "site" },
     el("header", { className: key ? "top-bar" : "top-bar on-blue" }, el("a", { href: "#", className: "logo" }, logo(), el("b", {}, botName)),
       el("nav", {}, ...Object.entries(PAGES).filter(([k]) => k).map(([k, [label]]) => el("a", { href: "#" + k, ariaCurrent: String(k === key) }, label))),
-      el("button", { className: "pill", onclick: startLogin }, "로그인")),
+      el("div", { className: "end-tools" }, themeButton(), el("button", { className: "pill", onclick: startLogin }, "로그인"))),
     el("div", { className: "page" }, ...page()),
     el("footer", {}, `${botName} · 검열을 위해 서버 메시지가 Google Gemini로 전송될 수 있어요.`)));
   window.scrollTo(0, 0);
@@ -146,6 +151,27 @@ async function dashboard() {
   await hub({ guild, base: "bot/g/" + guild.id, me: { name: u.global_name || u.username || "관리자", avatar: pic } });
 }
 
+const roleLines = list => card(...list.map((r, i) => {
+  const dot = el("i"); dot.style.background = r.color;
+  return el("div", { className: "rline" }, el("span", {}, `[${i + 1}]`), dot, el("b", {}, r.name), el("small", {}, `${r.count}명`));
+}));
+const roleBars = list => {
+  const shown = list.filter(r => r.count).sort((a, b) => b.count - a.count).slice(0, 12), max = shown[0]?.count || 1;
+  return el("div", { className: "bars" }, ...shown.map(r => {
+    const fill = el("i"); fill.style.width = `${(r.count / max) * 100}%`; fill.style.background = r.color;
+    return el("div", {}, el("span", {}, r.name), el("em", {}, fill), el("b", {}, `${r.count}명`));
+  }));
+};
+
+// 계정 메뉴: 닉네임 변경, 화면 모드, 로그아웃
+function account(ctx) {
+  const menu = el("div", { className: "menu", hidden: true }), nick = el("input", { placeholder: "새 서버 닉네임" });
+  menu.append(el("b", {}, ctx.me.name), el("small", {}, "서버 닉네임 바꾸기"),
+    row(nick, btn("저장", () => run(async () => { await api(ctx.base + "/run", { cmd: "mynick", text: nick.value }); say("닉네임을 바꿨어요."); }))),
+    themeButton(), btn("로그아웃", logout, "danger"));
+  return el("div", { className: "account" }, el("button", { className: "acct", title: "내 계정", onclick: () => menu.hidden = !menu.hidden }, avatar(ctx.me.avatar), el("span", {}, ctx.me.name)), menu);
+}
+
 // 로그인 뒤 첫 화면
 async function hub(ctx) {
   const d = await api(ctx.base);
@@ -153,12 +179,11 @@ async function hub(ctx) {
   document.title = botName;
   app.replaceChildren(el("div", { className: "site" },
     el("header", { className: "top-bar on-blue" }, el("span", { className: "logo" }, logo(), el("b", {}, botName)),
-      el("nav", {}, ...[["유저", "유저"], ["상담", "상담"], ["자동 차단", "보안"], ["백업·복구", "백업"]].map(([name, label]) => el("button", { className: "navlink", onclick: go(name) }, label))),
-      chip(ctx.me)),
+      el("nav", { className: "hubnav" }, ...[["유저", "유저"], ["상담", "상담"], ["자동 차단", "보안"], ["백업·복구", "백업"]].map(([name, label]) => el("button", { className: "navlink", onclick: go(name) }, label)), account(ctx))),
     el("section", { className: "hub-hero" }, d.icon ? el("img", { src: d.icon, alt: "" }) : null, el("h1", {}, `${ctx.me.name}님, 어서 오세요`),
       el("p", {}, `${d.name} 서버의 지금 상태예요.`), el("button", { className: "pill solid", onclick: go("대시보드") }, "관리하기")),
     el("div", { className: "hub-stats" }, ...Object.entries(d.stats).map(([k, v]) => el("div", {}, el("b", {}, String(v)), el("span", {}, k)))),
-    block("최근 처벌", table(d.cases)), block("역할별 인원", chips((d.roles || []).filter(r => r.count)))));
+    block("최근 처벌", table(d.cases)), block("역할별 인원", roleBars(d.roles || []))));
 }
 
 function openConsole(ctx, start) {
@@ -166,7 +191,7 @@ function openConsole(ctx, start) {
   const open = (name, page, q) => {
     navs.forEach(n => n.ariaCurrent = String(n.textContent === name));
     const view = el("div");
-    main.replaceChildren(el("div", { className: "top" }, el("h1", {}, name), btn("홈으로", () => run(() => hub(ctx))), btn("새로고침", () => open(name, page, q)), chip(me)), view);
+    main.replaceChildren(el("div", { className: "top" }, el("h1", {}, name), btn("홈으로", () => run(() => hub(ctx))), btn("새로고침", () => open(name, page, q)), themeButton(), btn("로그아웃", logout)), view);
     main.classList.add("loading");
     run(() => page(base, view, q)).finally(() => main.classList.remove("loading"));
   };
@@ -191,7 +216,7 @@ function openConsole(ctx, start) {
 async function home(base, view) {
   const d = await api(base);
   view.append(el("div", { className: "stats" }, ...Object.entries(d.stats).map(([k, v]) => card(el("span", {}, k), el("b", {}, String(v))))),
-    el("h3", {}, "최근 처벌"), table(d.cases), el("h3", {}, "역할별 인원"), chips((d.roles || []).filter(r => r.count)));
+    el("h3", {}, "최근 처벌"), table(d.cases), el("h3", {}, "역할별 인원"), roleBars(d.roles || []));
 }
 
 const level = n => n >= 10 ? "red" : n >= 5 ? "yellow" : "green"; // 4건 이하 초록, 5~9건 노랑, 10건 이상 빨강
@@ -307,8 +332,32 @@ async function welcomePage(base, view) {
 
 const MARK = { text: "#", news: "#", voice: "🔊", stage_voice: "🎙", forum: "💬" };
 
+// 마우스·터치 공통: 0.4초 누른 뒤 끌어서 옮기기
+function sortable(list, drop) {
+  let timer, source = null, start = null, dragged = false;
+  const at = e => document.elementFromPoint(e.clientX, e.clientY)?.closest(".chrow[data-id]");
+  const clear = () => list.querySelectorAll(".over").forEach(x => x.classList.remove("over"));
+  const end = () => { clearTimeout(timer); source?.classList.remove("dragging"); source = null; };
+  list.onpointerdown = e => {
+    const item = e.target.closest(".chrow[data-id]");
+    dragged = false;
+    if (!item || e.target.closest("input, .mini")) return;
+    start = [e.clientX, e.clientY];
+    timer = setTimeout(() => { source = item; dragged = true; item.classList.add("dragging"); navigator.vibrate?.(30); }, 400);
+  };
+  list.onpointermove = e => {
+    if (!source) { if (start && Math.hypot(e.clientX - start[0], e.clientY - start[1]) > 8) clearTimeout(timer); return; }
+    clear(); at(e)?.classList.add("over");
+  };
+  list.onpointerup = e => { const from = source, to = from && at(e); end(); if (to && to !== from) { clear(); drop(from.dataset, to.dataset); } else if (from) clear(); };
+  list.onpointercancel = () => { end(); clear(); };
+  list.oncontextmenu = e => e.preventDefault();
+  list.addEventListener("touchmove", e => source && e.preventDefault(), { passive: false });
+  list.addEventListener("click", e => { if (dragged) { e.stopPropagation(); e.preventDefault(); dragged = false; } }, true);
+}
+
 async function channelPage(base, view) {
-  const panel = el("div", {}, el("p", { className: "empty" }, "채널 이름을 누르면 이름과 주제를 바꿀 수 있어요."));
+  const panel = el("div", {}, el("p", { className: "empty" }, "이름을 누르면 설정을 바꾸고, 꾹 누른 채 끌면 순서를 옮겨요."));
   const list = el("div", { className: "card chlist" }), count = el("b", {}, "선택 0개"), picked = new Set();
   const slow = el("input", { type: "number", min: 0, placeholder: "슬로우모드 초" });
   const update = () => count.textContent = `선택 ${picked.size}개`;
@@ -328,15 +377,23 @@ async function channelPage(base, view) {
         boxes.push([box, c.id]);
         const name = btn("", () => manage(base, panel, c, load), "chname");
         name.append(el("i", {}, MARK[c.type] || "#"), c.name);
-        return el("div", { className: "chrow" }, box, name, c.locked ? el("em", { className: "tag locked" }, "잠김") : null, c.hidden ? el("em", { className: "tag" }, "숨김") : null,
+        const item = el("div", { className: "chrow" }, box, name, c.locked ? el("em", { className: "tag locked" }, "잠김") : null, c.hidden ? el("em", { className: "tag" }, "숨김") : null,
           c.slow ? el("em", { className: "tag" }, `${c.slow}초`) : null, btn(c.locked ? "해제" : "잠금", () => bulk(c.locked ? "unlock" : "lock", c.locked ? "잠금 해제" : "잠금", {}, [c.id]), "mini"));
+        Object.assign(item.dataset, { id: c.id, cat: cat.id });
+        return item;
       });
       const all = el("input", { type: "checkbox", ariaLabel: "카테고리 전체 선택" });
       all.onchange = () => { boxes.forEach(([b, id]) => { b.checked = all.checked; all.checked ? picked.add(id) : picked.delete(id); }); update(); };
       const title = cat.id ? btn(cat.name, () => manage(base, panel, { id: cat.id, name: cat.name, type: "category" }, load), "chname") : el("span", {}, "카테고리 없음");
-      return [el("div", { className: "chrow cat" }, all, title), ...rows];
+      const top = el("div", { className: "chrow cat" }, all, title);
+      if (cat.id) Object.assign(top.dataset, { id: cat.id, kind: "category" });
+      return [top, ...rows];
     }));
   };
+  sortable(list, (from, to) => {
+    const target = from.kind === "category" && to.kind !== "category" ? to.cat : to.id;
+    if (target && target !== from.id) confirm("이 위치로 옮길까요?") && send({ cmd: "move_ch", channel: from.id, target }, "옮겼어요.");
+  });
   view.append(card(el("div", { className: "tools" }, count,
     btn("잠금", () => bulk("lock", "잠금"), "primary"), btn("30분 잠금", () => bulk("templock", "30분 잠금", { value: "30m" })), btn("1시간 잠금", () => bulk("templock", "1시간 잠금", { value: "1h" })),
     btn("잠금 해제", () => bulk("unlock", "잠금 해제")), btn("숨기기", () => bulk("hide", "숨김 처리")), btn("보이기", () => bulk("unhide", "숨김 해제")),
@@ -470,7 +527,7 @@ async function permsPage(base, view) {
 
 const rolesPage = specs => async (base, view) => {
   const d = await api(base);
-  view.append(card(el("div", { className: "pad" }, chips(d.roles || []))), ...await forms(base, specs));
+  view.append(roleLines(d.roles || []), ...await forms(base, specs));
 };
 
 async function announcePage(base, view) {
@@ -487,6 +544,15 @@ async function announcePage(base, view) {
   });
   view.append(card(line("채널", channel), line("제목", title), line("내용", body), line("보내는 때", when), line("", row(btn("보내기", send, "primary")))),
     el("h3", {}, "미리보기"), el("div", { className: "preview" }, head, text), ...await forms(base, "infopanel:안내 패널:channel title text"));
+}
+
+async function textsPage(base, view) {
+  const list = await api(base + "/data/texts");
+  view.append(el("p", {}, "{user}, {no} 는 자동으로 바뀌어요. 패널은 저장한 뒤 다시 게시해 주세요."), ...list.map(x => {
+    const input = el("textarea", { value: x.value });
+    const save = value => run(async () => { await api(base + "/run", { cmd: "settext", title: x.key, text: value }); say("저장했어요."); input.value = value || x.default; });
+    return card(line(x.name, input), line("", row(btn("저장", () => save(input.value), "primary"), btn("기본 문구", () => save("")))));
+  }));
 }
 
 const MENU = [
@@ -516,7 +582,7 @@ const MENU = [
     ["상담 종류", "상담", page("ctypes", "ctype_add:종류 추가 (값=이름, 내용=항목 쉼표 구분):title text|ctype_remove:종류 숨기기 (값=이름):title")],
     ["역할 메뉴", "패널", page("menus", "menu_save:메뉴 만들기 (값=이름, 내용=설명):title text|menu_role:역할 넣기 (값=이름, 내용=이모지):title role text|menu_send:게시 (값=이름):channel title|menu_delete:삭제 (값=이름):title")],
     ["권한 관리", "보안", permsPage], ["점검", "상태", page("diagnose", "ignoretoggle:명령어 차단 켜기·끄기:channel role user")],
-    ["서버 설정", "설정", page(null, "log:로그 채널:channel|consultsetup:상담 패널 만들기:channel|stats_on:통계 채널 만들기:|stats_add:카운터 추가 (값=total·human·bot·boost·channel·role·date):title text|stats_off:통계 채널 삭제:|dashrole:대시보드 역할 (소유자):role")]]]
+    ["안내 문구", "공지", textsPage], ["서버 설정", "설정", page(null, "log:로그 채널:channel|consultsetup:상담 패널 만들기:channel|stats_on:통계 채널 만들기:|stats_add:카운터 추가 (값=total·human·bot·boost·channel·role·date):title text|stats_off:통계 채널 삭제:|dashrole:대시보드 역할 (소유자):role")]]]
 ];
 
 async function settings(base, view) {

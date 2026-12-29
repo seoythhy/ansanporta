@@ -1,1 +1,1 @@
-window.API_URL = "https://economies-annual-bookmarks-totally.trycloudflare.com";
+window.API_URL = "https://msgstr-codes-cards-nasa.trycloudflare.com";

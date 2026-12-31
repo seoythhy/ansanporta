@@ -60,7 +60,7 @@ function tabs(view, items) {
 const bars = n => Array.from({ length: n }, () => el("i"));
 
 const setTheme = mode => { document.documentElement.dataset.theme = mode; localStorage.setItem("theme", mode); };
-const themeButton = () => btn("🌓 다크 모드", () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
+const themeButton = () => btn("다크 모드", () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
 setTheme(localStorage.getItem("theme") || (window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
 
 // ── 로그인 전: 회사 홈페이지처럼 여러 페이지 ──
@@ -80,14 +80,30 @@ const steps = list => el("ol", { className: "steps-list" }, ...list.map(t => el(
 const FEATURES = [["메시지 검열", "수정한 글까지 확인하고 나쁜 뜻일 때만 지워요."], ["서버 보안", "초대·피싱 링크, 레이드, 대량 삭제를 막아요."], ["백업과 복구", "채널, 역할, 권한을 저장해 두고 되살려요."],
   ["DM 상담", "신청을 받고 담당자를 배정해 답장해요."], ["처벌과 기록", "경고가 쌓이면 규칙대로 조치하고 남겨요."], ["채널과 역할", "웹에서 채널, 역할, 운영진 권한을 바꿔요."]];
 
+// 첫 화면: 설정 파일과 실행 기록 창
+function codeWindow(title, cls, lines) {
+  return el("div", { className: "win" }, el("div", { className: "win-bar" }, el("i"), el("i"), el("i"), el("span", {}, title)),
+    el("ol", { className: "code " + cls }, ...lines.map((parts, n) => {
+      const li = el("li", {}, ...parts); li.style.animationDelay = `${n * 0.16}s`; return li;
+    })));
+}
+
 function homePage() {
-  const card_ = (pos, text, badge, tone) => el("div", { className: "float " + pos, ariaHidden: "true" }, el("span", {}, text), el("b", { className: tone }, badge));
-  const hero = el("section", { className: "hero", onpointermove: e => { hero.style.setProperty("--mx", e.clientX / innerWidth - .5); hero.style.setProperty("--my", e.clientY / innerHeight - .5); } },
-    el("div", { className: "halo", ariaHidden: "true" }, logo()), card_("back b1", "새 멤버가 들어왔어요", "환영", "info"), card_("back b2", "(피싱 링크)", "삭제", "no"), card_("back b3", "좋은 아침이에요", "유지", "ok"),
-    card_("f1", "안녕하세요, 반가워요", "유지", "ok"), card_("f2", "(광고 초대 링크)", "삭제", "no"), card_("f3", "문의드릴게 있어요", "상담 접수", "info"), card_("f4", "(상대를 비하하는 말)", "삭제", "no"),
-    el("h1", {}, "서버는 안전하게,\n관리는 간단하게"), el("p", {}, `메시지를 살피고 서버를 지키는 ${botName}`),
-    el("div", { className: "hero-actions" }, el("button", { className: "pill solid", onclick: startLogin }, "디스코드로 로그인"), el("a", { className: "pill", href: "#features" }, "기능 둘러보기")),
-    botError ? el("small", {}, botError) : null);
+  const t = (cls, text) => el("span", { className: cls }, text);
+  const setting = (name, value, cls) => ["  " + name + ": ", t(cls, value), ","];
+  const config = codeWindow("server.config.js", "", [
+    [t("c", "// 우리 서버 보호 설정")], [t("k", "export default"), " {"],
+    setting("메시지검열", "true", "v"), setting("초대링크차단", "true", "v"), setting("테러방지", "true", "v"),
+    setting("자동백업", '"6시간마다"', "s"), setting("상담접수", '"DM"', "s"), ["}"]]);
+  const log = codeWindow("실행 기록 예시", "term", [
+    [t("k", "$ "), "bot start"], [t("ok", "✓ "), "보안 설정을 불러왔어요"], [t("ok", "✓ "), "서버 구조를 백업했어요"],
+    [t("no", "✗ "), "광고 초대 링크를 삭제했어요"], [t("ok", "✓ "), "상담 담당자를 배정했어요"], [t("k", "$ "), t("cursor", "")]]);
+  const hero = el("section", { className: "hero dev" },
+    el("div", { className: "dev-copy" },
+      el("h1", {}, "서버 관리,\n설정 한 줄처럼\n깔끔하게"), el("p", {}, "검열, 보안, 백업, 상담은 봇이 맡고 웹에서 켜고 꺼요."),
+      el("div", { className: "hero-actions" }, el("button", { className: "pill solid", onclick: startLogin }, "디스코드로 로그인"), el("a", { className: "pill", href: "#features" }, "기능 보기")),
+      botError ? el("small", {}, botError) : null),
+    el("div", { className: "dev-side" }, config, log));
   return [hero, block("이런 일을 맡아요", items(FEATURES.slice(0, 3)), el("a", { className: "more", href: "#features" }, "전체 기능 보기"))];
 }
 const aboutPage = () => [pageHead(`${botName} 소개`, "운영진의 일을 덜어 주는 디스코드 서버 관리 봇이에요."),
@@ -108,7 +124,7 @@ function site() {
   const [title, page] = PAGES[key];
   document.title = key ? `${title} | ${botName}` : botName;
   app.replaceChildren(el("div", { className: "site" },
-    el("header", { className: key ? "top-bar" : "top-bar on-blue" }, el("a", { href: "#", className: "logo" }, logo(), el("b", {}, botName)),
+    el("header", { className: key ? "top-bar" : "top-bar on-blue" }, el("a", { href: "#", className: "logo" }, el("b", {}, botName)),
       el("nav", {}, ...Object.entries(PAGES).filter(([k]) => k).map(([k, [label]]) => el("a", { href: "#" + k, ariaCurrent: String(k === key) }, label))),
       el("div", { className: "end-tools" }, themeButton(), el("button", { className: "pill", onclick: startLogin }, "로그인"))),
     el("div", { className: "page" }, ...page()),
@@ -178,7 +194,7 @@ async function hub(ctx) {
   const go = name => () => openConsole(ctx, name);
   document.title = botName;
   app.replaceChildren(el("div", { className: "site" },
-    el("header", { className: "top-bar on-blue" }, el("span", { className: "logo" }, logo(), el("b", {}, botName)),
+    el("header", { className: "top-bar on-blue" }, el("span", { className: "logo" }, el("b", {}, botName)),
       el("nav", { className: "hubnav" }, ...[["유저", "유저"], ["상담", "상담"], ["자동 차단", "보안"], ["백업·복구", "백업"]].map(([name, label]) => el("button", { className: "navlink", onclick: go(name) }, label)), account(ctx))),
     el("section", { className: "hub-hero" }, d.icon ? el("img", { src: d.icon, alt: "" }) : null, el("h1", {}, `${ctx.me.name}님, 어서 오세요`),
       el("p", {}, `${d.name} 서버의 지금 상태예요.`), el("button", { className: "pill solid", onclick: go("대시보드") }, "관리하기")),

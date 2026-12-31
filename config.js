@@ -1,1 +1,1 @@
-window.API_URL = "https://pharmacies-sources-regime-twiki.trycloudflare.com";
+window.API_URL = "https://graphs-forgotten-becoming-informal.trycloudflare.com";

@@ -1,1 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#59b7ff"/><stop offset="1" stop-color="#2450b8"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g)"/><path d="M32 11l18 7v13c0 11-7 18-18 23-11-5-18-12-18-23V18z" fill="#fff"/><path d="M23 32l7 7 12-13" fill="none" stroke="#f7b52c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <title>Security Management Bot Lock</title>
+  <rect width="512" height="512" fill="#000000"/>
+  <g fill="none" stroke="#ffffff" stroke-width="24" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M160 230V165a96 96 0 0 1 192 0v65"/>
+  </g>
+  <rect x="112" y="218" width="288" height="220" rx="34" fill="#ffffff"/>
+  <path d="M256 278a43 43 0 0 0-25 78l-13 48h76l-13-48a43 43 0 0 0-25-78Z" fill="#000000"/>
+</svg>

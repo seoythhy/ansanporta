@@ -1,6 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
   <title>Security Management Bot Lock</title>
-  <rect width="512" height="512" fill="#000000"/>
   <g fill="none" stroke="#ffffff" stroke-width="24" stroke-linecap="round" stroke-linejoin="round">
     <path d="M160 230V165a96 96 0 0 1 192 0v65"/>
   </g>

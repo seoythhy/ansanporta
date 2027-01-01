@@ -88,6 +88,16 @@ function codeWindow(title, cls, lines) {
     })));
 }
 
+// 배경의 개발 기호 [글자, 왼쪽%, 위%, 크기px, 기울기, 깊이]
+const GLYPHS = [["{", 5, 9, 200, -10, 36], ["}", 86, 60, 220, 10, 36], ["</>", 11, 72, 90, -7, 24], ["=>", 83, 13, 82, 8, 24], [";", 23, 33, 70, 12, 12],
+  ["( )", 3, 46, 62, 6, 14], ["#", 91, 36, 100, -9, 20], ["[ ]", 66, 85, 74, -6, 16], ["//", 34, 10, 58, 0, 10], ["&&", 43, 87, 52, 5, 12], ["==", 76, 47, 40, -4, 8]];
+const glyphs = () => el("div", { className: "glyphs", ariaHidden: "true" }, ...GLYPHS.map(([text, x, y, size, turn, depth], n) => {
+  const g = el("span", { className: n % 3 === 1 ? "line" : "" }, text);
+  Object.assign(g.style, { left: x + "%", top: y + "%", fontSize: size + "px", rotate: turn + "deg" });
+  g.style.setProperty("--d", depth);
+  return g;
+}));
+
 function homePage() {
   const t = (cls, text) => el("span", { className: cls }, text);
   const setting = (name, value, cls) => ["  " + name + ": ", t(cls, value), ","];
@@ -98,7 +108,8 @@ function homePage() {
   const log = codeWindow("실행 기록 예시", "term", [
     [t("k", "$ "), "bot start"], [t("ok", "✓ "), "보안 설정을 불러왔어요"], [t("ok", "✓ "), "서버 구조를 백업했어요"],
     [t("no", "✗ "), "광고 초대 링크를 삭제했어요"], [t("ok", "✓ "), "상담 담당자를 배정했어요"], [t("k", "$ "), t("cursor", "")]]);
-  const hero = el("section", { className: "hero dev" },
+  const hero = el("section", { className: "hero dev", onpointermove: e => { hero.style.setProperty("--mx", e.clientX / innerWidth - .5); hero.style.setProperty("--my", e.clientY / innerHeight - .5); } },
+    glyphs(),
     el("div", { className: "dev-copy" },
       el("h1", {}, "서버 관리,\n설정 한 줄처럼\n깔끔하게"), el("p", {}, "검열, 보안, 백업, 상담은 봇이 맡고 웹에서 켜고 꺼요."),
       el("div", { className: "hero-actions" }, el("button", { className: "pill solid", onclick: startLogin }, "디스코드로 로그인"), el("a", { className: "pill", href: "#features" }, "기능 보기")),

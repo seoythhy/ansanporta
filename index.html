@@ -1,13 +1,18 @@
 <!doctype html>
 <html lang="ko">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https://cdn.discordapp.com; connect-src https:">
-<title>서버 운영판</title>
-<link rel="icon" href="logo.svg">
-<link rel="stylesheet" href="style.css">
-<div id="app"></div>
-<div id="toast" role="status"></div>
-<script src="config.js"></script>
-<script src="app.js"></script>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https://cdn.discordapp.com; connect-src https:">
+  <title>서버 관리 워크스페이스</title>
+  <link rel="icon" href="logo.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app"></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <noscript>이 사이트를 이용하려면 JavaScript를 켜 주세요.</noscript>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
 </html>

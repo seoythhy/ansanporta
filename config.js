@@ -1,1 +1,1 @@
-window.API_URL = "https://graphs-forgotten-becoming-informal.trycloudflare.com";
+window.API_URL = "https://cool-plus-learned-saves.trycloudflare.com";

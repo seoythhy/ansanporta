@@ -1,4 +1,4 @@
-const API = window.API_URL ? window.API_URL.replace(/\/$/, "") + "/api/" : "";
+const API = window.API_URL.replace(/\/$/, "") + "/api/";
 const HOME = location.origin + location.pathname.replace(/index\.html$/, "");
 const app = document.getElementById("app"), toast = document.getElementById("toast");
 
@@ -24,7 +24,6 @@ const run = fn => fn().catch(e => say(e instanceof TypeError ? "봇에 연결할
 function logout() { sessionStorage.clear(); location.replace(HOME); }
 
 async function api(path, body) {
-  if (!API) throw new Error("봇 연결 주소가 설정되지 않았어요.");
   const headers = {};
   if (token && path !== "public") headers.Authorization = "Bearer " + token;
   if (body) headers["Content-Type"] = "application/json";
@@ -61,20 +60,7 @@ function tabs(view, items) {
 const bars = n => Array.from({ length: n }, () => el("i"));
 
 const setTheme = mode => { document.documentElement.dataset.theme = mode; localStorage.setItem("theme", mode); };
-const themeButton = () => {
-  const b = btn("", () => {
-    setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
-    document.querySelectorAll(".theme-toggle").forEach(updateThemeButton);
-  }, "theme-toggle");
-  updateThemeButton(b);
-  return b;
-};
-function updateThemeButton(b) {
-  const dark = document.documentElement.dataset.theme === "dark";
-  b.textContent = dark ? "☀" : "☾";
-  b.title = dark ? "밝은 모드" : "다크 모드";
-  b.setAttribute("aria-label", b.title);
-}
+const themeButton = () => btn("다크 모드", () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
 setTheme(localStorage.getItem("theme") || (window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
 
 // ── 로그인 전: 회사 홈페이지처럼 여러 페이지 ──
@@ -89,55 +75,48 @@ function startLogin() {
 
 const block = (title, ...kids) => el("section", { className: "block" }, el("h2", {}, title), ...kids);
 const pageHead = (title, sub) => el("div", { className: "page-head" }, el("h1", {}, title), el("p", {}, sub));
-const items = list => el("div", { className: "items" }, ...list.map(([a, b], i) => el("div", {}, el("span", { className: "item-number" }, String(i + 1).padStart(2, "0")), el("h3", {}, a), el("p", {}, b))));
+const items = list => el("div", { className: "items" }, ...list.map(([a, b]) => el("div", {}, el("h3", {}, a), el("p", {}, b))));
 const steps = list => el("ol", { className: "steps-list" }, ...list.map(t => el("li", {}, t)));
 const FEATURES = [["메시지 검열", "수정한 글까지 확인하고 나쁜 뜻일 때만 지워요."], ["서버 보안", "초대·피싱 링크, 레이드, 대량 삭제를 막아요."], ["백업과 복구", "채널, 역할, 권한을 저장해 두고 되살려요."],
   ["DM 상담", "신청을 받고 담당자를 배정해 답장해요."], ["처벌과 기록", "경고가 쌓이면 규칙대로 조치하고 남겨요."], ["채널과 역할", "웹에서 채널, 역할, 운영진 권한을 바꿔요."]];
 
-// 공개 홈페이지의 대시보드 예시
-function dashboardPreview() {
-  const chart = el("div", { className: "preview-chart", ariaHidden: "true" });
-  chart.innerHTML = `<svg viewBox="0 0 400 130" preserveAspectRatio="none">
-    <defs><linearGradient id="chart-fill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#658cff" stop-opacity=".34"/><stop offset="1" stop-color="#658cff" stop-opacity="0"/></linearGradient></defs>
-    <path d="M0 24H400M0 60H400M0 96H400" stroke="#e5eaf5" stroke-width="1" stroke-dasharray="4 5" fill="none"/>
-    <path d="M0 104 C18 105 23 91 42 91 S65 102 83 86 S105 61 124 68 S147 82 165 69 S187 48 205 55 S228 70 247 48 S271 28 290 38 S315 49 331 32 S358 22 373 25 S389 18 400 11 L400 130 L0 130Z" fill="url(#chart-fill)"/>
-    <path d="M0 104 C18 105 23 91 42 91 S65 102 83 86 S105 61 124 68 S147 82 165 69 S187 48 205 55 S228 70 247 48 S271 28 290 38 S315 49 331 32 S358 22 373 25 S389 18 400 11" fill="none" stroke="#486ef0" stroke-width="3" stroke-linecap="round"/>
-  </svg>`;
-  const metric = (label, value, tone) => el("div", { className: "preview-metric" },
-    el("span", { className: "metric-dot " + tone }), el("small", {}, label), el("strong", {}, value));
-  const graph = el("div", { className: "preview-graph" },
-    el("div", { className: "graph-label" }, el("b", {}, "인원 추이"), el("small", {}, "최근 24시간")),
-    chart, el("div", { className: "graph-times" }, ...["00시", "06시", "12시", "18시", "24시"].map(t => el("span", {}, t))));
-  const content = el("div", { className: "preview-content" },
-    el("div", { className: "preview-heading" }, el("div", {}, el("small", {}, "WORKSPACE"), el("h2", {}, "서버 대시보드")), el("span", { className: "preview-status" }, "●  운영 중")),
-    el("div", { className: "preview-metrics" }, metric("전체 멤버", "1,284", "blue"), metric("온라인", "326", "mint")), graph);
-  const windowView = el("div", { className: "preview-window" },
-    el("div", { className: "preview-bar" }, el("span", { className: "window-dots" }, el("i"), el("i"), el("i")), el("span", {}, "Server workspace"), el("span", { className: "preview-live" }, "●  예시 화면")),
-    el("div", { className: "preview-body" },
-      el("div", { className: "preview-side" }, el("img", { src: "logo.svg", alt: "" }), el("i"), el("i"), el("i"), el("i")), content));
-  return el("div", { className: "preview-wrap" }, windowView,
-    el("div", { className: "preview-caption" }, el("span", { className: "caption-line" }), "대시보드 미리보기"));
+// 첫 화면: 설정 파일과 실행 기록 창
+function codeWindow(title, cls, lines) {
+  return el("div", { className: "win" }, el("div", { className: "win-bar" }, el("i"), el("i"), el("i"), el("span", {}, title)),
+    el("ol", { className: "code " + cls }, ...lines.map((parts, n) => {
+      const li = el("li", {}, ...parts); li.style.animationDelay = `${n * 0.16}s`; return li;
+    })));
 }
+
+// 배경의 개발 기호 [글자, 왼쪽%, 위%, 크기px, 기울기, 깊이]
+const GLYPHS = [["{", 5, 9, 200, -10, 36], ["}", 86, 60, 220, 10, 36], ["</>", 11, 72, 90, -7, 24], ["=>", 83, 13, 82, 8, 24], [";", 23, 33, 70, 12, 12],
+  ["( )", 3, 46, 62, 6, 14], ["#", 91, 36, 100, -9, 20], ["[ ]", 66, 85, 74, -6, 16], ["//", 34, 10, 58, 0, 10], ["&&", 43, 87, 52, 5, 12], ["==", 76, 47, 40, -4, 8]];
+const glyphs = () => el("div", { className: "glyphs", ariaHidden: "true" }, ...GLYPHS.map(([text, x, y, size, turn, depth], n) => {
+  const g = el("span", { className: n % 3 === 1 ? "line" : "" }, text);
+  Object.assign(g.style, { left: x + "%", top: y + "%", fontSize: size + "px", rotate: turn + "deg" });
+  g.style.setProperty("--d", depth);
+  return g;
+}));
 
 function homePage() {
-  const hero = el("section", { className: "landing-hero" },
-    el("div", { className: "landing-inner" },
-      el("div", { className: "landing-copy" },
-        el("div", { className: "eyebrow" }, el("span", { className: "eyebrow-dot" }), "DISCORD SERVER WORKSPACE"),
-        el("h1", {}, "서버 운영의 모든 순간을", el("br"), el("span", {}, "한곳에서.")),
-        el("p", {}, "멤버 관리부터 상담, 공지와 운영 기록까지. 필요한 도구를 하나의 워크스페이스에서 만나보세요."),
-        el("div", { className: "landing-actions" },
-          el("button", { className: "landing-primary", onclick: startLogin }, "디스코드로 로그인", el("span", { ariaHidden: "true" }, " →")),
-          el("a", { className: "landing-secondary", href: "#features" }, "기능 살펴보기")),
-        botError ? el("small", { className: "connection-note" }, botError) : null),
-      dashboardPreview()));
-  return [hero, el("section", { className: "landing-features block" },
-    el("div", { className: "section-kicker" }, "WORKSPACE TOOLS"),
-    el("h2", {}, "운영에 필요한 도구를 한눈에"),
-    el("p", { className: "section-intro" }, "자주 쓰는 기능을 메뉴별로 정리했어요."),
-    items(FEATURES.slice(0, 3)), el("a", { className: "more", href: "#features" }, "전체 기능 보기 →"))];
+  const t = (cls, text) => el("span", { className: cls }, text);
+  const setting = (name, value, cls) => ["  " + name + ": ", t(cls, value), ","];
+  const config = codeWindow("server.config.js", "", [
+    [t("c", "// 우리 서버 보호 설정")], [t("k", "export default"), " {"],
+    setting("메시지검열", "true", "v"), setting("초대링크차단", "true", "v"), setting("테러방지", "true", "v"),
+    setting("자동백업", '"6시간마다"', "s"), setting("상담접수", '"DM"', "s"), ["}"]]);
+  const log = codeWindow("실행 기록 예시", "term", [
+    [t("k", "$ "), "bot start"], [t("ok", "✓ "), "보안 설정을 불러왔어요"], [t("ok", "✓ "), "서버 구조를 백업했어요"],
+    [t("no", "✗ "), "광고 초대 링크를 삭제했어요"], [t("ok", "✓ "), "상담 담당자를 배정했어요"], [t("k", "$ "), t("cursor", "")]]);
+  const hero = el("section", { className: "hero dev", onpointermove: e => { hero.style.setProperty("--mx", e.clientX / innerWidth - .5); hero.style.setProperty("--my", e.clientY / innerHeight - .5); } },
+    glyphs(),
+    el("div", { className: "dev-copy" },
+      el("h1", {}, "서버 관리,\n설정 한 줄처럼\n깔끔하게"), el("p", {}, "검열, 보안, 백업, 상담은 봇이 맡고 웹에서 켜고 꺼요."),
+      el("div", { className: "hero-actions" }, el("button", { className: "pill solid", onclick: startLogin }, "디스코드로 로그인"), el("a", { className: "pill", href: "#features" }, "기능 보기")),
+      botError ? el("small", {}, botError) : null),
+    el("div", { className: "dev-side" }, config, log));
+  return [hero, block("이런 일을 맡아요", items(FEATURES.slice(0, 3)), el("a", { className: "more", href: "#features" }, "전체 기능 보기"))];
 }
-
 const aboutPage = () => [pageHead(`${botName} 소개`, "운영진의 일을 덜어 주는 디스코드 서버 관리 봇이에요."),
   block("지키는 원칙", items([["안전하게", "위험한 행동을 빠르게 막고 되돌릴 수 있게 준비해요."], ["간단하게", "복잡한 명령어 대신 웹에서 눌러 관리해요."], ["투명하게", "처벌과 설정 변경은 로그로 남겨요."]]))];
 const featuresPage = () => [pageHead("기능", "서버 운영에 필요한 것을 한곳에 모았어요."), block("전체 기능", items(FEATURES))];
@@ -156,11 +135,11 @@ function site() {
   const [title, page] = PAGES[key];
   document.title = key ? `${title} | ${botName}` : botName;
   app.replaceChildren(el("div", { className: "site" },
-    el("header", { className: "top-bar site-header" }, el("a", { href: "#", className: "logo" }, el("img", { src: "logo.svg", alt: "" }), el("b", {}, botName)),
+    el("header", { className: key ? "top-bar" : "top-bar on-blue" }, el("a", { href: "#", className: "logo" }, el("b", {}, botName)),
       el("nav", {}, ...Object.entries(PAGES).filter(([k]) => k).map(([k, [label]]) => el("a", { href: "#" + k, ariaCurrent: String(k === key) }, label))),
       el("div", { className: "end-tools" }, themeButton(), el("button", { className: "pill", onclick: startLogin }, "로그인"))),
     el("div", { className: "page" }, ...page()),
-    el("footer", { className: "site-footer" }, el("b", {}, botName), el("span", {}, "검열을 위해 서버 메시지가 Google Gemini로 전송될 수 있어요."))));
+    el("footer", {}, `${botName} · 검열을 위해 서버 메시지가 Google Gemini로 전송될 수 있어요.`)));
   window.scrollTo(0, 0);
 }
 
@@ -173,7 +152,7 @@ async function login() {
     localStorage.setItem("botName", botName);
   } catch (e) {
     console.warn("봇 연결 실패", window.API_URL, e);
-    botError = !API ? "관리자가 봇 연결 주소를 설정하면 로그인을 사용할 수 있어요." : "지금은 봇에 연결할 수 없어요. 잠시 뒤 새로고침해 주세요.";
+    botError = window.API_URL.includes("여기에") ? "config.js 에 터널 주소를 넣어 주세요." : "지금은 봇에 연결할 수 없어요. 잠시 뒤 새로고침해 주세요.";
   }
   site();
 }
@@ -226,29 +205,21 @@ async function hub(ctx) {
   const go = name => () => openConsole(ctx, name);
   document.title = botName;
   app.replaceChildren(el("div", { className: "site" },
-    el("header", { className: "top-bar on-blue" }, el("span", { className: "logo" }, el("img", { src: "logo.svg", alt: "" }), el("b", {}, botName)),
+    el("header", { className: "top-bar on-blue" }, el("span", { className: "logo" }, el("b", {}, botName)),
       el("nav", { className: "hubnav" }, ...[["유저", "유저"], ["상담", "상담"], ["자동 차단", "보안"], ["백업·복구", "백업"]].map(([name, label]) => el("button", { className: "navlink", onclick: go(name) }, label)), account(ctx))),
-    el("section", { className: "hub-hero" }, d.icon ? el("img", { src: d.icon, alt: "" }) : null, el("h1", {}, `${ctx.me.name}님, 어서 오세요`),
-      el("p", {}, `${d.name} 서버의 지금 상태예요.`), el("button", { className: "pill solid", onclick: go("대시보드") }, "관리하기")),
-    el("div", { className: "hub-stats" }, ...Object.entries(d.stats).map(([k, v]) => el("div", {}, el("b", {}, String(v)), el("span", {}, k)))),
-    block("최근 처벌", table(d.cases)), block("역할별 인원", roleBars(d.roles || []))));
+    el("section", { className: "hero dev hub" }, glyphs(),
+      el("div", { className: "dev-copy" }, d.icon ? el("img", { src: d.icon, alt: "", className: "srv" }) : null, el("h1", {}, d.name), el("p", {}, `${ctx.me.name}님, 어서 오세요`),
+        el("div", { className: "hero-actions" }, el("button", { className: "pill solid", onclick: go("대시보드") }, "관리하기"))),
+      el("div", { className: "dev-side" }, statWindow(d.stats))),
+    el("div", { className: "overview" }, roleStats(ctx.base, d, () => hub(ctx)), recent(d.cases || []))));
 }
 
 function openConsole(ctx, start) {
   const { guild, base, me } = ctx, main = el("main"), navs = [];
-  const shell = el("div", { className: "console" });
-  const menuToggle = btn("☰ 메뉴", () => setMenu(!shell.classList.contains("menu-open")), "mobile-menu-toggle");
-  const setMenu = open => {
-    shell.classList.toggle("menu-open", open);
-    menuToggle.setAttribute("aria-expanded", String(open));
-  };
-  menuToggle.setAttribute("aria-expanded", "false");
-  const shade = btn("메뉴 닫기", () => setMenu(false), "menu-shade");
   const open = (name, page, q) => {
-    setMenu(false);
     navs.forEach(n => n.ariaCurrent = String(n.textContent === name));
     const view = el("div");
-    main.replaceChildren(el("div", { className: "top" }, menuToggle, el("h1", {}, name), btn("홈으로", () => run(() => hub(ctx))), btn("새로고침", () => open(name, page, q)), themeButton(), btn("로그아웃", logout)), view);
+    main.replaceChildren(el("div", { className: "top" }, el("h1", {}, name), btn("홈으로", () => run(() => hub(ctx))), btn("새로고침", () => open(name, page, q)), themeButton(), btn("로그아웃", logout)), view);
     main.classList.add("loading");
     run(() => page(base, view, q)).finally(() => main.classList.remove("loading"));
   };
@@ -262,19 +233,43 @@ function openConsole(ctx, start) {
     search.value = ""; search.oninput();
   };
   document.onkeydown = e => { if ((e.ctrlKey || e.metaKey) && e.key === "k") { e.preventDefault(); search.focus(); } };
-  const side = el("aside", {}, btn("메뉴 닫기 ×", () => setMenu(false), "mobile-menu-close"), brand(guild.name), search);
+  const side = el("aside", {}, brand(guild.name), search);
   for (const [group, list] of MENU) side.append(el("small", { className: "group" }, group), el("nav", {}, ...list.map(([name, ic, page]) => {
     const b = btn("", () => open(name, page)); b.append(icon(ic), name); navs.push(b); return b;
   })));
-  shell.append(shade, side, main);
-  app.replaceChildren(shell);
+  app.replaceChildren(el("div", { className: "console" }, side, main));
   (navs.find(n => n.textContent === start) || navs[0]).click();
 }
 
+const statWindow = stats => el("div", { className: "win statwin" }, el("div", { className: "win-bar" }, el("i"), el("i"), el("i"), el("span", {}, "server.status")),
+  el("div", { className: "nums" }, ...Object.entries(stats).map(([k, v]) => el("div", {}, el("b", {}, String(v)), el("span", {}, k)))));
+
+// 역할별 인원: 막대는 전체 멤버 대비 비율, × 를 누르면 통계에서 뺌
+function roleStats(base, d, reload) {
+  const roles = d.roles || [], total = d.stats["멤버"] || 1, hidden = roles.filter(r => r.off);
+  const shown = roles.filter(r => r.count && !r.off).sort((a, b) => b.count - a.count).slice(0, 16);
+  const set = body => run(async () => { await api(base + "/run", body); await reload(); });
+  const skip = el("input", { type: "checkbox", checked: d.offMembers });
+  skip.onchange = () => set({ cmd: "stat_members", title: skip.checked ? "1" : "0" });
+  return el("section", { className: "panel" }, el("h2", {}, "역할별 인원"),
+    el("div", { className: "ranks" }, ...shown.map(r => {
+      const fill = el("i"); fill.style.width = `${Math.min(100, (r.count / total) * 100)}%`; fill.style.background = r.color;
+      return el("div", { className: "rank" }, el("span", { title: r.name }, r.name), el("b", {}, `${r.count}명`),
+        d.canEdit ? el("button", { className: "x", title: "통계에서 빼기", ariaLabel: `${r.name} 통계에서 빼기`, onclick: () => set({ cmd: "stat_role", role: r.id, title: "off" }) }, "×") : el("span"),
+        el("em", {}, fill));
+    })),
+    d.canEdit && hidden.length ? el("div", { className: "chips off" }, el("small", {}, "통계에서 뺀 역할"),
+      ...hidden.map(r => el("button", { onclick: () => set({ cmd: "stat_role", role: r.id, title: "on" }) }, `${r.name} 다시 넣기`))) : null,
+    d.canEdit ? el("label", { className: "check" }, skip, "뺀 역할을 가진 사람은 멤버 수에서도 빼기") : null);
+}
+
+const recent = cases => el("section", { className: "panel" }, el("h2", {}, "최근 처벌"), cases.length
+  ? el("ul", { className: "feed" }, ...cases.map(c => el("li", {}, el("b", {}, c.처벌), el("span", {}, c.대상), el("small", {}, c.사유))))
+  : el("p", { className: "empty" }, "아직 기록이 없어요."));
+
 async function home(base, view) {
   const d = await api(base);
-  view.append(el("div", { className: "stats" }, ...Object.entries(d.stats).map(([k, v]) => card(el("span", {}, k), el("b", {}, String(v))))),
-    el("h3", {}, "최근 처벌"), table(d.cases), el("h3", {}, "역할별 인원"), roleBars(d.roles || []));
+  view.append(statWindow(d.stats), el("div", { className: "overview" }, roleStats(base, d, async () => { view.replaceChildren(); await home(base, view); }), recent(d.cases || [])));
 }
 
 const level = n => n >= 10 ? "red" : n >= 5 ? "yellow" : "green"; // 4건 이하 초록, 5~9건 노랑, 10건 이상 빨강
